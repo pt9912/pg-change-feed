@@ -75,26 +75,26 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Prüfform (Liefer-Punkt 1).** Beide Phasen (drei Aufrufe: Transformation,
+- [x] **Prüfform (Liefer-Punkt 1).** Beide Phasen (drei Aufrufe: Transformation,
       Routing (b) und (c)) starten den Feed-Container über eine gemeinsame
       Funktion nach §3, die auf die erste Heartbeat-Zeile des neuen Prozesses
       wartet, höchstens 30 s, und bei jeder gesetzten `error_class` rot wird.
       Die bestehende Prüfung nach `applied` bleibt stehen.
-- [ ] **Diagnose (Liefer-Punkt 2).** Jeder Fehlschlag zwischen diesem Start und
+- [x] **Diagnose (Liefer-Punkt 2).** Jeder Fehlschlag zwischen diesem Start und
       der wiedererschienenen Zeile druckt `heartbeat_at`, `error_class` und
       `error_code`, Zustand und Ausgang des Containers und sein Log seit dem
       Neustart; außerhalb dieses Fensters druckt `bf_fail` wie bisher nur die
       Meldung. Das gedruckte Log trägt kein Zugangsdatum (§3, am Log aus
       Beleg (b) geprüft).
-- [ ] **Bewusstes Brechen (Liefer-Punkt 3).** Die Belege (a) und (b) aus §3 sind
+- [x] **Bewusstes Brechen (Liefer-Punkt 3).** Die Belege (a) und (b) aus §3 sind
       auf einer Kopie außerhalb des Arbeitsbaums gefahren; Befehle, Exit-Codes
       und gedruckte Zeilen stehen in §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make test-integration` lokal vollständig, Exit 0 am Endstand des Runners;
+- [x] `make test-integration` lokal vollständig, Exit 0 am Endstand des Runners;
       die dabei erzeugte `docs/user/e2e-abdeckung.md` ist mitcommittet.
-- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+- [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
@@ -115,6 +115,7 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `tools/harness/run-integration-tests.sh` | update | gemeinsame Startfunktion neben den `bf_`-Hilfen, Diagnose in `bf_fail`, Aufruf in `rn_abhilfe` und in der Transformationsphase; zugleich die Testdatei ([`LH-QA-POR-003`](../../../../spec/lastenheft.md), Negative durch die Belege unten) |
 | `harness/targets/test-integration.md` | update | die Absätze beider Abhilfe-Belege nennen, worauf der Runner wartet und was er im Fehlerfall druckt |
+| `tools/harness/run-integration-tests.sh` (`cleanup`) | update, Nachzug des Implementers | ein Abbruch durch `set -e` (etwa eine fehlgeschlagene Datenbankabfrage oder `docker start`) läuft nicht über `bf_fail`; ohne den Aufruf im `cleanup`-Trap bliebe er entgegen Liefer-Punkt 2 ohne Diagnose. Beleg (d) in §7 |
 | `docs/user/e2e-abdeckung.md` | erzeugt | die Spalte `Ort` nennt Runner-Zeilen; sie verschieben sich mit jeder Einfügung, die Datei schreibt nur `make test-integration` |
 
 **Prüfform.** Der alte Prozess ist beendet, wenn die Phase den Container
@@ -207,8 +208,30 @@ vendored Baseline). Gemessen am Parent `73c302cf`:
 Zeile 1: fünf der 15 Treffer stehen im Runner, zwei in
 `test/integration/integration_test.go`, die übrigen acht in Handbuch,
 Adapter-Test, Server-Abfrage und Rollout-Test. Zeile 5 trifft nur
-`docs/user/e2e-abdeckung.md`. Den Stand `diff` und die Träger, die er nicht fand,
-trägt der Implementer hier nach.
+`docs/user/e2e-abdeckung.md`.
+
+Stand `diff` (gemessen mit `make suchlauf-nachmessen` am Endstand des
+Implementers):
+
+```suchlauf
+diff 17 -n -E 'SELECT .*error_class.* FROM cdc\.(process_)?heartbeat' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 2 -n -E 'FROM cdc\.(process_)?heartbeat .*error_class IS NULL' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 6 -n -E 'rn_abhilfe|ta_second_fault' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 11 -n -E 'zweite[nr]? .?schema.?-Fehler' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 59 -n -E 'run-integration-tests\.sh:[0-9]' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+73c302cf 0 -n -E 'bf_restart_after_fault|bf_diagnose' -- .
+diff 10 -n -E 'bf_restart_after_fault|bf_diagnose' -- .
+```
+
+Gefunden und nachgezogen: `harness/targets/test-integration.md` (beide
+Abhilfe-Absätze) und die Spalte `Ort` in `docs/user/e2e-abdeckung.md`. Zeile 1
+wächst um die zwei neuen Abfragen des Runners (Startfunktion, Diagnose). Gefunden
+und unverändert richtig: die Beschreibungen „ohne zweiten `schema`-Fehler“ in
+[`ADR-0140`](../../adr/0140-routing-nichtanwendbarkeit-erreichbarkeit-und-abhilfe-grenze.md),
+in der Abdeckungstabelle und in den Kopf- und Ausgabezeilen des Runners; die
+Zusage ist dieselbe. Nicht gefunden: ein Träger außerhalb von
+`docs/user/e2e-abdeckung.md`, der eine Zeilennummer des Runners nennt, und ein
+Träger, der die einmalige Prüfung nach `applied` als einzige Prüfung beschreibt.
 
 ## 4. Trigger
 
@@ -271,7 +294,84 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Offen — wird bei der Closure geschrieben.
+Die Closure-Notiz selbst ist offen — sie wird bei der Closure geschrieben.
+
+### Belege des Implementers (2026-12-23)
+
+Alle Läufe am lokalen Image `:dev` aus `make image` (Exit 0) am Stand
+`0803f6a3`, PostgreSQL 18 (Default der `compose.yaml`), nacheinander, auf einem
+Klon des Repos außerhalb des Arbeitsbaums. Der Kurzweg trägt: `kurz-alt.sh` ist
+der Runner am Stand `73c302cf`, `kurz-neu.sh` der geänderte, je gekürzt auf
+Aufbau, Funktionsblöcke und Fall (b) wie in §3. Aufruf je Lauf
+`bash tools/harness/<Skript> > <Log> 2>&1`, der Exit-Code ist direkt danach
+gelesen. Nach diesen Läufen änderte sich am Runner nur der Kommentar über
+`bf_restart_after_fault`.
+
+| Lauf | Eingriff | erwartet | Exit | Laufzeit |
+|---|---|---|---|---|
+| `kurz-alt.sh` | keiner | grün | 0 | 47 s |
+| `kurz-neu.sh` | keiner | grün | 0 | 50 s |
+| (a) alte Prüfform | Sperre 12 s auf die Zeile vor `docker start` | rot | 1 | 51 s |
+| (a) neue Prüfform | derselbe | grün | 0 | 47 s |
+| (b) neue Prüfform | zweite Routing-Regel auf `region` | rot in Schritt 2 | 1 | 36 s |
+| (c) neue Prüfform, zusätzlich | `docker kill` direkt nach `docker start` | rot nach der Frist | 1 | 71 s |
+| (d) neue Prüfform, zusätzlich | `SELECT 1/0` nach dem ersten Heartbeat (Abbruch durch `set -e`) | rot mit Diagnose | 1 | 40 s |
+
+**(a)** Eingriff in `rn_abhilfe` nach der Prüfung auf `pending`; der Lauf wartet,
+bis die Sitzung in `pg_sleep` steht:
+
+```text
+bf_hold_start beleg_a "BEGIN; SELECT 1 FROM cdc.process_heartbeat WHERE source_id = 'src-e2e' FOR UPDATE; SELECT pg_sleep(12); COMMIT;"
+```
+
+Alte Prüfform (Sperre 18:18:41, `applied` gelesen 18:18:47, Zeile unverändert
+`18:18:39.7652+00|schema`):
+
+```text
+run-integration-tests: Routing-Nichtanwendbarkeit und Abhilfe (b) — ein zweiter schema-Fehler nach der Abhilfe (error_class=schema)
+```
+
+Neue Prüfform (Sperre 18:19:23, `applied` gelesen 18:19:35, Zeile
+`18:19:34.698982+00` ohne Klasse): `KURZWEG: Fall (b) abgeschlossen`.
+
+**(b)** Eingriff nach dem Setzen der ersten Regel:
+
+```text
+rt_set "$RN_B_TABLE" eu_orders_zwei '{"target":"eu2","order":20,"when":{"column":"region","equals":"us"}}' "$RN_PHASE (b)"
+```
+
+Gedruckt (gekürzt um die Startzeilen des Logs):
+
+```text
+run-integration-tests: Routing-Nichtanwendbarkeit und Abhilfe (b) — Neustart nach der Abhilfe — die erste Heartbeat-Zeile des neu gestarteten Prozesses trägt einen Fehlerzustand (error_class=schema)
+run-integration-tests: Diagnose — Neustart des Feed-Containers um 2026-12-23T18:20:58.398389242Z
+run-integration-tests: Diagnose — Heartbeat-Zeile: heartbeat_at=2026-12-23 18:20:58.86861+00 error_class=schema error_code=PCF-E4005
+run-integration-tests: Diagnose — Container: Zustand=exited Ausgang=1
+pg-change-feed: Fehlerklasse schema [PCF-E4005]: Routing-Regel auf die Änderung nicht anwendbar: Regel "eu_orders_zwei" an public.feed_e2e_route_nb: Spalte der Routing-Regel fehlt in den Spalten der Änderung: region
+run-integration-tests: Diagnose — Ende des Logs
+```
+
+Ein erster Versuch mit derselben Bedingung (`equals: eu`) kam nicht bis zum
+Neustart: der Server lehnte die zweite Regel ab (`PCF-E8031`, Exit 1). Er belegt
+nebenbei, dass `bf_fail` außerhalb des Fensters nur seine Meldung druckt.
+
+**(c)** `… der neu gestartete Prozess schrieb innerhalb von 30 s keine
+Heartbeat-Zeile (heartbeat_at=2026-12-23 18:21:37.943854+00 unverändert)`,
+Diagnose mit `Zustand=exited Ausgang=137`. **(d)** `ERROR:  division by zero`,
+danach die Diagnose mit `error_class=NULL` und `Zustand=running`. Jeder der drei
+roten Läufe (b), (c), (d) druckte die Diagnose genau einmal.
+
+**Voller Lauf** am Endstand des Runners: `make test-integration`, Exit 0, etwa
+26 min. Beide Abhilfe-Phasen (drei Aufrufe der Startfunktion) sind „belegt“, die
+Diagnose steht 0-mal im Log, letzte Zeile: `run-integration-tests: Lauf
+abgeschlossen — E2E-Abdeckungstabelle aus 21 Go-Zeilen und 59 Bash-Zeilen`. In
+`docs/user/e2e-abdeckung.md` änderten sich genau die 59 Runner-Zeilen, und zwar
+nur in der Zeilennummer (alter und neuer Stand ohne sie mit `cmp` gleich).
+
+**Zugangsdaten.** `grep -c -i -E` auf den Diagnose-Ausgaben von (b), (c) und (d)
+liefert je 0 für `postgres://`, `postgres:postgres`, `password`,
+`e2e-reader-token`, `e2e-admin-token`, `e2e-nats-stream-token` und
+`://[^ /]*:[^ @]*@`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
