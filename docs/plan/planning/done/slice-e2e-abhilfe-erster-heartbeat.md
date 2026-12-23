@@ -102,7 +102,7 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
 
@@ -331,6 +331,11 @@ der Diagnose; `ci` 51415529038 und `examples` 51415528766 grün.
 - **Folge-Slices:** keiner.
 - **Risiken aus §6:** drei Risiken, je ein Ausgang: eines *entfallen*, zwei
   *weiter offen* (Register); Belege in §6.
+- **Drei Paarungen** (nach dem `git mv` `98466c28` gemessen): Anker — kein Feld
+  `liegt in`, kein Gegenstand. Folge-Slice — keiner genannt. Register — die vier
+  genannten Verzeichnisse existieren mit 2, 1, 26 und 13 Dateien unter
+  `evidence/`. Kein Verweis auf den alten Pfad (`git grep` nach dem Slice-Namen
+  unter `in-progress/`: kein Treffer am Stand `98466c28`). Ergebnis: getragen.
 
 ### Belege des Implementers (2026-12-23)
 
