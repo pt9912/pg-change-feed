@@ -25,7 +25,7 @@ dieses Slice, siehe Baseline-Regelwerk `modul-06-roadmap.md`
 **Berührte Spec-Stellen:** — (gemessen: das Muster aus §3 trifft am Parent
 keine Datei unter `spec/`).
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Implementer-Agent im Auftrag).
 
 **Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-23.
 
