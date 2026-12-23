@@ -112,7 +112,7 @@ lesbare Form mit Kontext, die Zahl die genaue Stelle.
   läuft nicht (Exit 1, Meldung des Builds, keine eigene `FAIL`-Zeile — so
   gemessen mit einer Stufe, deren `apk`-Paketversion es nicht gibt).
 - **Netz für den Build auf kaltem Layer-Cache.** Die Stufe `proto` (Basis von
-  `proto-export`) installiert `protobuf-dev=31.1-r1` und die beiden
+  `proto-export`) installiert `protobuf-dev=31.1-r4` und die beiden
   `protoc-gen-*`-Plugins (`apk add`, `go install`); der **Lauf** selbst ist
   netzlos (`--network none`,
   `ADR-0084` §Konsequenzen). Gemessen in diesem Zug: der erste Lauf mit neuem Tag

@@ -4,7 +4,7 @@
 # die Abfrage selbst laeuft in einem Container (AGENTS.md §3.1) — kein
 # curl auf dem Host noetig. Wird per `source` eingebunden, kein eigenes
 # Executable.
-GITHUB_API_TOOLCHAIN_IMAGE="${GITHUB_API_TOOLCHAIN_IMAGE:-golang:1.27-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414}"
+GITHUB_API_TOOLCHAIN_IMAGE="${GITHUB_API_TOOLCHAIN_IMAGE:-golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa}"
 
 # github_api_get <pfad> — GET https://api.github.com/<pfad>, rohe
 # JSON-Antwort auf stdout (leer bei HTTP-Fehler/Timeout).

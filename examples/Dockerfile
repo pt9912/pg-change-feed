@@ -17,7 +17,7 @@
 # (`make image-stale`).
 
 # --- build: kompiliert alle vier Go-Beispiele in einer gemeinsamen Stufe ---
-FROM golang:1.27-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414 AS build
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify

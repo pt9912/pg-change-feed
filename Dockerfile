@@ -24,7 +24,7 @@
 # cross. Nur `runtime` (kein `--platform`) baut je Ziel-Plattform, die
 # buildx pro Durchlauf von `--platform linux/amd64,linux/arm64` vorgibt —
 # ohne eigene RUN-Schritte braucht das keine Emulation. ---
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414 AS deps
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS deps
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
@@ -41,7 +41,7 @@ RUN go mod download && go mod verify
 # (`tools/harness/generated-sync.sh`) und vergleicht in einem eigenen
 # Temp-Verzeichnis, ohne den Arbeitsbaum zu schreiben. ---
 FROM deps AS proto
-RUN apk add --no-cache protobuf-dev=31.1-r1 \
+RUN apk add --no-cache protobuf-dev=31.1-r4 \
  && GOBIN=/usr/local/bin go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12 \
  && GOBIN=/usr/local/bin go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 
