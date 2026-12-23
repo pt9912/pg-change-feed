@@ -208,14 +208,14 @@ doc-ci-matrix: ## LH-QA-POR-001/002-Beleg: reale GitHub-Actions-Läufe abfragen,
 # Interpolation liest — kein zweiter Mechanismus.
 TOOLCHAIN_IMAGE ?= golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
 # TOOLCHAIN_RACE_IMAGE trägt denselben Go-Toolchain-Stand wie TOOLCHAIN_IMAGE
-# (`go1.27.1`, real geprüft), aber Debian statt Alpine: der Race-Detector
+# (`go1.27.5`, real geprüft), aber Debian statt Alpine: der Race-Detector
 # braucht einen C-Compiler zum Linken (`gcc`), den das Alpine-Image nicht
 # trägt (`CGO_ENABLED=0` dort ohne ihn) — `go test -race` bricht sonst vor
 # dem ersten Testlauf ab (`ADR-0050` Fitness Function: „Assembler.tables …
 # ohne Mutex/Kommando-Kanal ist das ein Data Race, go test -race"). Die
 # Produktions-Kompilierung (Dockerfile) bleibt CGO-frei — dieses Image trägt
 # ausschließlich den Testlauf.
-TOOLCHAIN_RACE_IMAGE ?= golang:1.27@sha256:e0174e51e81218523251d85d248a90d24c3d5e81543b4f07a5d66229397db190
+TOOLCHAIN_RACE_IMAGE ?= golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
 PG_TEST_IMAGE ?= postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
 GO_MODCACHE_VOLUME ?= pg-change-feed-gomodcache
 
