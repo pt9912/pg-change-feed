@@ -99,9 +99,9 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
@@ -137,7 +137,7 @@ der gelesene Fehlerzustand von ihm stammt:
 | Fall | Ausgang |
 |---|---|
 | Prozess endet mit einem zweiten Fehler vor seinem ersten Heartbeat | auch der Fehler-Upsert setzt `heartbeat_at`, aber mit Klasse: Schritt 2 rot. `Run` beendet den Heartbeat-Zug vor `reportFault`, der Fehlerzustand wird nicht überschrieben |
-| zweiter Fehler nach dem ersten Heartbeat, vor dem Ende der Prüfungen | die bestehende Prüfung in Schritt 3 liest ihn oder die Zeile erscheint nicht: rot. Einen Fehler nach den Prüfungen der Phase liest sie nicht, wie die alte Prüfform |
+| zweiter Fehler nach dem ersten Heartbeat, vor dem Ende der Prüfungen | Klasse `schema`: die bestehende Prüfung nach `applied` in Schritt 3 liest ihn, rot. Eine andere Klasse bleibt an dieser Stelle grün; rot wird die Phase dann nur, wenn `healthy`, `applied` oder die Zeile ausbleibt. Einen Fehler nach den Prüfungen der Phase liest sie nicht. Beides gilt auch für die alte Prüfform |
 | Prozess endet, ohne die Zeile zu schreiben | `heartbeat_at` bleibt stehen: Frist, rot |
 | Wert des Vorgängers steht noch | Schritt 2 wartet; kein Urteil |
 
@@ -268,17 +268,20 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - **Der gehostete Lauf ist lokal nicht belegt:** beide PostgreSQL-Legs zeigt erst
-  `e2e` nach dem Push. — **Ausgang:** offen bis zur Closure.
+  `e2e` nach dem Push. — **Ausgang:** *entfallen* — `e2e`-Lauf 51415528931 am
+  Stand `8f5b2d22` ist im ersten Versuch mit PostgreSQL 17 und 18 grün (§7).
 - **Die Ursache bleibt hergeleitet:** Beleg (a) zeigt, dass die alte Prüfform an
   einem stehenden alten Wert rot wird, nicht, dass die beiden CI-Läufe daran
   scheiterten. Ein grüner Lauf beweist es auch nicht; tritt der Fehler wieder
-  auf, unterscheidet ihn die Diagnose. — **Ausgang:** offen bis zur Closure.
+  auf, unterscheidet ihn die Diagnose. — **Ausgang:** *weiter offen* → Register
+  [`BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot`](../observations/BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot/observation.md).
 - **`awaitHeartbeatErrorClass` kann nach einem Neustart den Wert des Vorgängers
   als Beleg nehmen** (§1; betroffen wären
   `TestE2ESchemaChangeIncompatibleTypeChange` und
   `TestE2ETransformationRuleNotApplicableEndsCaptureWithSchemaClass`, denen je
-  ein Neustart nach einem `schema`-Ende vorausgeht). — **Ausgang:** offen bis zur
-  Closure.
+  ein Neustart nach einem `schema`-Ende vorausgeht). — **Ausgang:** *weiter
+  offen* → Register
+  [`BEO-PGC/e2e-fehlerklasse-des-vorgaengers-als-beleg`](../observations/BEO-PGC/e2e-fehlerklasse-des-vorgaengers-als-beleg/observation.md).
 
 ## 7. Closure-Notiz
 
@@ -294,7 +297,40 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Die Closure-Notiz selbst ist offen — sie wird bei der Closure geschrieben.
+**Post-Push-Läufe am Stand `8f5b2d22`** (gemessen über die GitHub-API, je
+Versuch 1): `e2e` 51415528931 grün mit PostgreSQL 17 (Job 158870452237) und 18
+(Job 158870452726), beide Abhilfe-Phasen in beiden Job-Logs „belegt“, keine Zeile
+der Diagnose; `ci` 51415529038 und `examples` 51415528766 grün.
+
+- **Was hat funktioniert:** Beleg (a) stellt den hergeleiteten Mechanismus gezielt
+  her: am selben Eingriff ist die alte Prüfform rot und die neue grün. Beleg (b)
+  zeigt, dass ein echter zweiter Fehler rot bleibt. Der Verifier hat beide
+  wiederholt.
+- **Was ging anders als geplant:** Ein Abbruch durch `set -e` läuft nicht über
+  `bf_fail`, was der Plan nicht vorsah; die Diagnose hängt deshalb auch am
+  `cleanup`-Trap (§3).
+  Review F-1 bis F-3 und Verifikation V-1 betreffen nur diesen Plan und sind
+  darin berichtigt.
+- **Steering-Loop-Eintrag:** benannte Lücke, nicht verkörpert: `error_class` in
+  `cdc.heartbeat` überlebt einen Neustart bis zum ersten Heartbeat des neuen
+  Prozesses. Wer den Fehlerzustand nach einem Neustart prüft, bindet ihn zuerst an
+  ein geändertes `heartbeat_at`; sonst kann die Prüfung falsch rot oder falsch grün
+  werden. Der Runner tut das in den drei Abhilfe-Aufrufen,
+  `awaitHeartbeatErrorClass` nicht.
+- **Beobachtungs-Register (`../observations/`):**
+  - `BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot/`: nur `state.md`
+    fortgeschrieben. Der Fehler trat nicht erneut auf, deshalb kein Beleg —
+    Zähler bleibt 2×, offen.
+  - `BEO-PGC/e2e-fehlerklasse-des-vorgaengers-als-beleg/`: neu angelegt mit Beleg
+    `evidence/slice-e2e-abhilfe-erster-heartbeat.md` — Zähler 1×, offen.
+  - Unter dem Deckel, ohne Datei (vor dem Merge gefunden, höchstens LOW,
+    Träger-Typ Slice-Plan): Review F-1 (LOW) und F-2 (INFO) in
+    `BEO-PGC/beleg-befehl-traegt-seinen-satz-nicht` (26×), Review F-3 und
+    Verifikation V-1 (INFO) in
+    `BEO-PGC/dod-begruendung-unzutreffende-tatsachenbehauptung` (13×).
+- **Folge-Slices:** keiner.
+- **Risiken aus §6:** drei Risiken, je ein Ausgang: eines *entfallen*, zwei
+  *weiter offen* (Register); Belege in §6.
 
 ### Belege des Implementers (2026-12-23)
 
