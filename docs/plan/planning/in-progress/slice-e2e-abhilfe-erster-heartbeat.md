@@ -96,7 +96,7 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
       die dabei erzeugte `docs/user/e2e-abdeckung.md` ist mitcommittet.
 - [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
@@ -137,7 +137,7 @@ der gelesene Fehlerzustand von ihm stammt:
 | Fall | Ausgang |
 |---|---|
 | Prozess endet mit einem zweiten Fehler vor seinem ersten Heartbeat | auch der Fehler-Upsert setzt `heartbeat_at`, aber mit Klasse: Schritt 2 rot. `Run` beendet den Heartbeat-Zug vor `reportFault`, der Fehlerzustand wird nicht überschrieben |
-| zweiter Fehler nach dem ersten Heartbeat | die bestehende Prüfung in Schritt 3 liest ihn oder die Zeile erscheint nicht: rot |
+| zweiter Fehler nach dem ersten Heartbeat, vor dem Ende der Prüfungen | die bestehende Prüfung in Schritt 3 liest ihn oder die Zeile erscheint nicht: rot. Einen Fehler nach den Prüfungen der Phase liest sie nicht, wie die alte Prüfform |
 | Prozess endet, ohne die Zeile zu schreiben | `heartbeat_at` bleibt stehen: Frist, rot |
 | Wert des Vorgängers steht noch | Schritt 2 wartet; kein Urteil |
 
@@ -219,8 +219,8 @@ diff 2 -n -E 'FROM cdc\.(process_)?heartbeat .*error_class IS NULL' -- . ':!docs
 diff 6 -n -E 'rn_abhilfe|ta_second_fault' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 11 -n -E 'zweite[nr]? .?schema.?-Fehler' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 59 -n -E 'run-integration-tests\.sh:[0-9]' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-73c302cf 0 -n -E 'bf_restart_after_fault|bf_diagnose' -- .
-diff 10 -n -E 'bf_restart_after_fault|bf_diagnose' -- .
+73c302cf 0 -n -E 'bf_restart_after_fault|bf_diagnose' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 10 -n -E 'bf_restart_after_fault|bf_diagnose' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
 Gefunden und nachgezogen: `harness/targets/test-integration.md` (beide
@@ -363,7 +363,8 @@ roten Läufe (b), (c), (d) druckte die Diagnose genau einmal.
 
 **Voller Lauf** am Endstand des Runners: `make test-integration`, Exit 0, etwa
 26 min. Beide Abhilfe-Phasen (drei Aufrufe der Startfunktion) sind „belegt“, die
-Diagnose steht 0-mal im Log, letzte Zeile: `run-integration-tests: Lauf
+Diagnose steht 0-mal im Log (`grep -c 'run-integration-tests: Diagnose — '`),
+letzte Zeile: `run-integration-tests: Lauf
 abgeschlossen — E2E-Abdeckungstabelle aus 21 Go-Zeilen und 59 Bash-Zeilen`. In
 `docs/user/e2e-abdeckung.md` änderten sich genau die 59 Runner-Zeilen, und zwar
 nur in der Zeilennummer (alter und neuer Stand ohne sie mit `cmp` gleich).
