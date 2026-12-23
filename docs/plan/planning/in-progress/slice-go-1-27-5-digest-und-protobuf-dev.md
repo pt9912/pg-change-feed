@@ -88,12 +88,12 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
 - [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
@@ -205,31 +205,24 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-Die Ausgänge trägt die Closure ein.
-
 - **Integrationslauf und PostgreSQL 17 sind mit Go 1.27.5 ungefahren:** der
   Vorab-Lauf deckt PostgreSQL 18 ohne `make test-integration`. Träger ist der
-  `e2e`-Lauf nach dem Push. — **Ausgang:** offen bis zur Closure.
+  `e2e`-Lauf nach dem Push. — **Ausgang:** *entfallen* — `e2e`-Lauf
+  51346295146 am Stand `1c6d85ec` ist mit PostgreSQL 17 und 18 grün.
 - **Der Slice allein ist ungemessen:** der Vorab-Lauf trug die Go-Updates der
   fünf PRs mit. Träger sind die eigenen Läufe aus Liefer-Punkt 2. —
-  **Ausgang:** offen bis zur Closure.
+  **Ausgang:** *entfallen* — Implementer und Verifier haben den Slice-Stand
+  selbst gemessen, ohne #12 und #14 (offen) und mit #16, #17 und #18, die vor
+  der Diff-Basis auf `main` lagen; alle Läufe Exit 0 (§7, Verifikation §2).
 - **Die `apk`-Revision kann erneut verschwinden:** mit dem Wechsel auf Alpine
   3.25 war `31.1-r1` nicht mehr beziehbar; ob das auch innerhalb eines
   Alpine-Zweigs geschieht, ist nicht gemessen. Dann bräche der Bau der Stufe
   `proto` auf kaltem Cache und mit ihm `make generated-sync`. Kein Sensor prüft
   die Revision vorab: `make pin-stale-all` liest nur Referenzen mit `@sha256:`.
-  — **Ausgang:** offen bis zur Closure (Kandidat für
-  [`BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar`](../observations/BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar/observation.md),
-  siehe §8).
+  — **Ausgang:** *weiter offen* → Register
+  [`BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar`](../observations/BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar/observation.md).
 
 ## 7. Closure-Notiz
-
-<!-- BEDIENHINWEIS — keine Norm; faellt beim Kopieren weg (README.md
-§Verwendung, Schritt 5) und darf deshalb nichts Tragendes halten. Reihenfolge:
-diese Sektion vor dem `git mv` nach done/ fuellen — einzige Ausnahme ist das
-letzte DoD-Item in §2 (die Paarungen suchen in `done/`, also nach dem `git mv`).
-Im Repo ohne Wellen-Betrieb braucht die Closure dadurch drei Commits: Inhalt,
-`git mv`, Haekchen — das folgt aus der Hard Rule, es widerspricht ihr nicht. -->
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Das Beobachtungs-Register (vorhandene `BEO-<KUERZEL>/<slug>` **zitieren** statt neu
@@ -279,26 +272,54 @@ Die Paketliste desselben Archivs (`--list-all-pkgs --format json`) nennt
 **Gegenprobe:** `make image-cve` mit demselben `TRIVY_IMAGE` am selben Tag gegen
 das veröffentlichte `:latest` endet rot und druckt
 `Total: 13 (HIGH: 13, CRITICAL: 0)`, die `stdlib`-Funde mit `v1.27.1`. Die 0
-gilt für das ganze Image; die Funde außerhalb der stdlib deckt der Stand der PRs
-#16, #17 und #18, nicht dieser Slice.
+gilt für das ganze Image; die vier Funde außerhalb der stdlib deckt der Stand der
+PRs #16 (`klauspost/compress`) und #17 (`golang.org/x/net`), nicht dieser Slice.
 
-**Nicht gelaufen:** `make test-integration` und PostgreSQL 17 (§6, erstes
-Risiko).
+**Lokal nicht gelaufen:** `make test-integration` und PostgreSQL 17; beides trägt
+der Post-Push-Lauf `e2e`.
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Gegenstand:** <übernommen von `slice-<Kennung>` | entfallen: <Grund>>
-  *(nur beim Ausgang ohne Arbeit; sonst Zeile löschen)*
-- **Steering-Loop-Eintrag:** <Guide oder Sensor> <geschärft/ergänzt>: <was genau>
-  — liegt in `<AGENTS.md §X | Makefile:<target> | .harness/skills/…>`.
-  Auslöser: `BEO-<KUERZEL>/<slug>` (<slice-kennung-a>, <slice-kennung-b>, <slice-kennung-c> — 3×).
-  *(Wurde mit diesem Slice nichts verkörpert — der Normalfall —, entfällt die
-  Teil-Zeile `— liegt in …` ersatzlos. Der Eintrag ist dann gezählt, nicht
-  verkörpert.)*
-- **Beobachtungs-Register (`../observations/`):** <`BEO-<KUERZEL>/<slug>/` neu angelegt, Beleg `evidence/slice-<Kennung>.md` | `evidence/slice-<Kennung>.md` in `BEO-<KUERZEL>/<slug>/` ergaenzt — Zaehler steht damit bei <N>x | keine Beobachtung angefallen>
-- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <nur im Repo ohne Wellen-Betrieb — Anker · Folge-Slice · Register, Ergebnis>
+**Post-Push-Läufe am Stand `1c6d85ec`** (gemessen mit `gh run view`): `ci`
+51346295089 grün; `e2e` 51346295146 grün (PostgreSQL 17 und 18); `examples`
+51346295088 im ersten Versuch rot im Kotlin-Job (HTTP 429 von
+`repo.maven.apache.org` beim Laden der Gradle-Plugins), im zweiten grün.
+
+- **Was hat funktioniert:** Der Vorab-Lauf fand die Kopplung von Alpine-Wechsel
+  und `protobuf-dev`-Revision vor dem Plan; beide gingen in einen Commit, und
+  `make generated-sync` belegt das Erzeugnis als byte-gleich.
+- **Was ging anders als geplant:** Der `e2e`-Lauf 51342273313 am Commit
+  `66993a09`, vor der Hebung, war mit PostgreSQL 17 rot (Register, unten). Der
+  Review-Befund F-1 (LOW) ist oben berichtigt; F-2 (INFO) ist hingenommen: die
+  Aussage in `harness/sensors/generated-sync.md` gilt, der fehlende Lauf-Anker
+  bestand vor dem Diff.
+- **Steering-Loop-Eintrag:** benannte Lücke, nicht verkörpert: das Pin-Inventar
+  ([`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md))
+  umfasst alle Digest-Pins, aber keine exakt gepinnte Paketrevision. Wer ein
+  Basis-Image hebt, prüft die darin installierten Revisionen von Hand
+  (`apk policy <Paket>` im neuen Image); hier ist das eine, `protobuf-dev`.
+- **Trigger-Audit:** Carveout — keiner aktiv. Coverage-Gate — Endstufe 80. Hard
+  Rule — nichts fällig. ADR — **Vorlage an den Architect:** der
+  Re-Evaluierungs-Trigger von
+  [`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md)
+  nennt „ein Pin …, den die Muster-Form nicht trifft und der real driftet“; das
+  trifft auf `protobuf-dev` zu. Die andere Hälfte („P10 in vier
+  aufeinanderfolgenden Nachtläufen rot …, ohne dass ein Hebe-Slice folgt“) ist
+  zu bewerten: P10 war in den fünf Nachtläufen vom 2026-12-19 bis 2026-12-23 rot
+  (je `4 OK, 13 DRIFT`), dieser Slice hebt zwei der Referenzen. Das Verdikt
+  steht aus.
+- **Beobachtungs-Register (`../observations/`):**
+  - `BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar/`: Beleg
+    `evidence/slice-go-1-27-5-digest-und-protobuf-dev.md` ergänzt — Zähler 3×,
+    Schwelle erreicht; den Ausgang weist der Lese-Schritt der nächsten
+    Welle-Closure zu.
+  - `BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot/`: Beleg
+    `evidence/slice-go-1-27-5-digest-und-protobuf-dev.md` ergänzt, mit
+    hergeleiteter Ursache — Zähler 2×, offen.
+  - Unter dem Deckel, ohne Datei: Review F-1 (LOW, vor dem Merge gefunden,
+    Träger-Typ Slice-Plan) in
+    `BEO-PGC/nachzug-laesst-ueberholten-text-stehen` (27×).
+- **Folge-Slices:** keiner.
+- **Risiken aus §6:** drei Risiken, je ein Ausgang: zwei *entfallen*, eines
+  *weiter offen* (Register); Belege in §6.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
@@ -325,9 +346,9 @@ durchgegangen; Zähler ist die Zahl der Dateien unter `evidence/`:
 
 - [`BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar`](../observations/BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar/observation.md)
   — 2×, offen. Die `protobuf-dev`-Revision ist ein Pin, den keine Achse P1 bis
-  P10 liest. Zählt die Closure das als dieselbe Beobachtung, steht der Eintrag
-  bei 3× und bekommt im Lese-Schritt der Closure seinen Ausgang (Architect);
-  dieser Slice baut keinen Sensor.
+  P10 liest. Die Closure zählt das als dieselbe Beobachtung (3×, §7); den
+  Ausgang weist der Lese-Schritt der nächsten Welle-Closure zu. Dieser Slice
+  baut keinen Sensor.
 - [`BEO-PGC/nicht-blockierender-workflow-alarmmuedigkeit`](../observations/BEO-PGC/nicht-blockierender-workflow-alarmmuedigkeit/observation.md)
   — 2×, offen. Der advisory Lauf `image-scan` ist hier gelesen worden und führt
   zu diesem Slice; seit wann er rot ist, ist nicht gemessen.
