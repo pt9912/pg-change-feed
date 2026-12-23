@@ -258,6 +258,9 @@ cleanup() {
     kill "$fault_writer_pid" 2>/dev/null || true
     wait "$fault_writer_pid" 2>/dev/null || true
   fi
+  # Ein Abbruch durch `set -e` läuft nicht über bf_fail; bf_diagnose steht erst
+  # ab dem Abschnitt der Backfill-Rundläufe, die Marke nie davor.
+  [ -z "${bf_restart_since:-}" ] || bf_diagnose
   docker unpause "$FEED_CONTAINER" >/dev/null 2>&1 || true
   $COMPOSE down -v --remove-orphans >/dev/null 2>&1 || true
   docker rm -fv cdc-e2e-tls-sse cdc-e2e-tls-grpc cdc-e2e-otel >/dev/null 2>&1 || true
@@ -3566,9 +3569,33 @@ echo "run-integration-tests: NATS-Vollinhalts-Stream-Rundlauf (LH-FA-SST-008, AD
 # `cdc.transaction` hält den Schreiber im zweiten Block an. Jede Sitzung
 # hält kürzer als das Zeitlimit der Slot-Anlage (30 s) und wird von
 # `bf_hold_end` beendet; jede Phase legt ihre eigene Tabelle an.
+#
+# bf_fail druckt seine Meldung und endet den Lauf; bei gesetzter Marke
+# bf_restart_since (bf_restart_after_fault) folgt die Diagnose.
 bf_fail() {
   echo "run-integration-tests: $*" >&2
+  bf_diagnose
   exit 1
+}
+
+# bf_diagnose druckt bei gesetzter Marke bf_restart_since nach stderr, was der
+# neu gestartete Prozess hinterließ, und löscht die Marke: Heartbeat-Zeile,
+# Zustand und Ausgang des Feed-Containers, sein Log seit dem Neustart. Ein
+# Fehler beim Drucken ändert den Ausgang des Laufs nicht. Das Log ist
+# ungefiltert: die Marke steht nur, solange der Container mit den Testwerten aus
+# compose.yaml läuft.
+bf_diagnose() {
+  local since=${bf_restart_since:-}
+  [ -n "$since" ] || return 0
+  bf_restart_since=""
+  {
+    echo "run-integration-tests: Diagnose — Neustart des Feed-Containers um $since"
+    echo "run-integration-tests: Diagnose — Heartbeat-Zeile: $(bf_sql "SELECT 'heartbeat_at=' || heartbeat_at || ' error_class=' || coalesce(error_class, 'NULL') || ' error_code=' || coalesce(error_code, 'NULL') FROM cdc.heartbeat WHERE source_id = 'src-e2e'" 2>&1 || true)"
+    echo "run-integration-tests: Diagnose — Container: $(docker inspect --format 'Zustand={{.State.Status}} Ausgang={{.State.ExitCode}}' "$FEED_CONTAINER" 2>&1 || true)"
+    echo "run-integration-tests: Diagnose — Log des Feed-Containers seit $since:"
+    docker logs --since "$since" "$FEED_CONTAINER" 2>&1 || true
+    echo "run-integration-tests: Diagnose — Ende des Logs"
+  } >&2 || true
 }
 
 bf_sql() {
@@ -3661,6 +3688,33 @@ bf_await_healthy() {
     sleep 1
   done
   bf_fail "$1 — Feed-Container meldet Health-Status ${health:-fehlt}, wollen healthy"
+}
+
+# bf_restart_after_fault <Phase>: startet den mit einem Fehlerzustand beendeten
+# Feed-Container und wartet auf die erste Heartbeat-Zeile des neuen Prozesses.
+# Vorbedingung ist der beendete Container: danach schreibt nur der neue Prozess
+# die Zeile, und ein geändertes heartbeat_at belegt, dass error_class derselben
+# Zeile von ihm stammt. Jede gesetzte Klasse und der Ablauf der Frist von 30 s
+# enden die Phase; der erste Schreib-Zug folgt einen Takt nach dem Start
+# (heartbeatInterval in internal/bootstrap/wiring.go). Der Aufruf setzt die
+# Marke bf_restart_since; der Aufrufer löscht sie, sobald die zuvor nicht
+# bestätigte Zeile erschienen ist.
+bf_restart_after_fault() {
+  local phase=$1 before row class deadline
+  before=$(bf_sql "SELECT heartbeat_at FROM cdc.heartbeat WHERE source_id = 'src-e2e'")
+  bf_restart_since=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+  docker start "$FEED_CONTAINER" >/dev/null
+  deadline=$(( $(date +%s) + 30 ))
+  while :; do
+    row=$(bf_sql "SELECT heartbeat_at, coalesce(error_class, '') FROM cdc.heartbeat WHERE source_id = 'src-e2e'")
+    if [ -n "$row" ] && [ "${row%%|*}" != "$before" ]; then
+      break
+    fi
+    [ "$(date +%s)" -lt "$deadline" ] || bf_fail "$phase — der neu gestartete Prozess schrieb innerhalb von 30 s keine Heartbeat-Zeile (heartbeat_at=${before:-leer} unverändert)"
+    sleep 0.25
+  done
+  class=${row#*|}
+  [ -z "$class" ] || bf_fail "$phase — die erste Heartbeat-Zeile des neu gestarteten Prozesses trägt einen Fehlerzustand (error_class=$class)"
 }
 
 # bf_hold_start <Sitzungsname> <SQL>: eine Hintergrund-Sitzung, die <SQL>
@@ -6268,7 +6322,7 @@ bf_expect "$(bf_sql "SELECT status FROM cdc.administration_request WHERE adminis
 # Kriterium (c)/(d): Neustart ohne Slot-Eingriff diesmal — die am Slot
 # unbestätigte Transaktion (id=3) wird erneut vorgelegt, diesmal ohne die
 # entfernte Regel.
-docker start "$FEED_CONTAINER" >/dev/null
+bf_restart_after_fault "$TA_PHASE — Neustart nach der Abhilfe"
 bf_await_healthy "$TA_PHASE — Neustart nach der Abhilfe"
 bf_await_applied "$ta_remove_request" "$TA_PHASE"
 
@@ -6276,6 +6330,7 @@ ta_second_fault=$(bf_sql "SELECT coalesce(error_class, '') FROM cdc.heartbeat WH
 [ "$ta_second_fault" != "schema" ] || bf_fail "$TA_PHASE — ein zweiter schema-Fehler nach der Abhilfe (error_class=$ta_second_fault)"
 
 bf_await_sql "SELECT count(*) FROM cdc.changes WHERE source_id = 'src-e2e' AND table_name = '$TA_TABLE' AND new_data->>'id' = '3'" 1 30 "$TA_PHASE — zuvor nicht bestätigte Transaktion (id=3)"
+bf_restart_since=""
 tf_form "$TA_TABLE" 3 '{"name":"Betroffen"}' "$TA_PHASE — Rohform nach der Abhilfe (Regel entfernt)"
 
 echo "run-integration-tests: Transformationen-Nichtanwendbarkeit und Abhilfe (ADR-0112 Folgepflicht 5) belegt — Kollision auf $TA_TABLE beendete den Erfassungspfad real (error_class=schema, Sentinel im Log), cdc.remove_transformation ($ta_remove_request) während des Stillstands beantragt (pending), nach dem Neustart applied vor der ersten Transaktion der Tabelle, die zuvor nicht bestätigte Zeile (id=3) erscheint über cdc.changes in Rohform ohne zweiten schema-Fehler"
@@ -6342,12 +6397,13 @@ rn_abhilfe() {
   request_id=$(bf_sql "SELECT cdc.remove_route('src-e2e', 'public', '$table', 'eu_orders')")
   [ -n "$request_id" ] || bf_fail "$phase — cdc.remove_route($table) lieferte keine Antrags-ID"
   bf_expect "$(bf_sql "SELECT status FROM cdc.administration_request WHERE administration_request_id = '$request_id'")" pending "$phase — Antrag $request_id während des Prozess-Stillstands"
-  docker start "$FEED_CONTAINER" >/dev/null
+  bf_restart_after_fault "$phase — Neustart nach der Abhilfe"
   bf_await_healthy "$phase — Neustart nach der Abhilfe"
   bf_await_applied "$request_id" "$phase"
   fault=$(bf_sql "SELECT coalesce(error_class, '') FROM cdc.heartbeat WHERE source_id = 'src-e2e'")
   [ "$fault" != "schema" ] || bf_fail "$phase — ein zweiter schema-Fehler nach der Abhilfe (error_class=$fault)"
   bf_await_sql "SELECT count(*) FROM cdc.changes WHERE source_id = 'src-e2e' AND table_name = '$table' AND new_data->>'id' = '1'" 1 30 "$phase — zuvor nicht bestätigte Transaktion (id=1)"
+  bf_restart_since=""
   bf_expect "$(rt_target_of_row "$table" 1)" NULL "$phase — Ziel der Change nach der Abhilfe (Regel entfernt)"
 }
 
