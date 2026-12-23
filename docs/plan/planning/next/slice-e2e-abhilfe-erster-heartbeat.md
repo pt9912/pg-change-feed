@@ -24,7 +24,7 @@ keine Prüfform, der Slice bleibt im Wortlaut).
 
 **Berührte Spec-Stellen:** —
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Implementer-Agent im Auftrag).
 
 **Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-23.
 
