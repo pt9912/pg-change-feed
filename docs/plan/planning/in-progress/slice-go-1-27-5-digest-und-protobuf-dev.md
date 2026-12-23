@@ -72,11 +72,11 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Hebung und Nachzug (Liefer-Punkt 1).** Alle Träger aus §3 sind gehoben;
+- [x] **Hebung und Nachzug (Liefer-Punkt 1).** Alle Träger aus §3 sind gehoben;
       `make image-stale` und `make pin-stale-race` drucken für beide Go-Images
       `OK`; der `diff`-Suchlauf aus §3 lässt nur
       [`ADR-0084`](../../adr/0084-sync-gate-fuer-generierte-artefakte.md) stehen.
-- [ ] **Belege (Liefer-Punkt 2).** Am Stand des Slice enden mit Exit 0:
+- [x] **Belege (Liefer-Punkt 2).** Am Stand des Slice enden mit Exit 0:
       `make generated-sync` (Erzeugnis byte-gleich, kein neuer `*.pb.go`-Stand),
       `make test`, `make test-store`, `make test-replication`,
       `make test-notify`, `make image` und der Bau aus `examples/Dockerfile`.
@@ -86,7 +86,7 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+- [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
@@ -151,10 +151,27 @@ generated-sync` wird damit rot. `make test-integration` lief nicht.
 9aeecbf6 0 -n -E 'Alpine 3\.24|alpine3\.24' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
-  Der Implementer ergänzt die `diff`-Zeilen samt Gefundenem und
-  Nichtgefundenem. **Erwartet** (hergeleitet): die erste Zeile fällt von 14 auf
-  1, der Rest ist
-  [`ADR-0084`](../../adr/0084-sync-gate-fuer-generierte-artefakte.md).
+  Gemessen am Stand des Slice (Arbeitsbaum über `2e90eca3`), derselbe Suchraum;
+  die Zeilen vier, fünf und sieben zählen die neuen Werte:
+
+```suchlauf
+diff 1 -n -E '8a5910f31396|e0174e51e812|protobuf-dev=31\.1-r1|go1\.27\.1' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E '8a5910f31396' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'e0174e51e812' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 9 -n -E '8a75a689dd0c' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E '3e9fdd830830' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 3 -n -E 'protobuf-dev' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 2 -n -E 'protobuf-dev=31\.1-r4' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E 'go1\.27\.|Go 1\.27\.|golang:1\.27\.' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'Alpine 3\.24|alpine3\.24' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+```
+
+  **Gefunden:** der eine verbliebene Altwert ist `protobuf-dev=31.1-r1` in
+  [`ADR-0084`](../../adr/0084-sync-gate-fuer-generierte-artefakte.md)
+  §Kontext (2), Bestand nach §1. Die Go-Patch-Version steht nur im Kommentar
+  über `TOOLCHAIN_RACE_IMAGE` und nennt `go1.27.5`. **Nicht gefunden:** kein
+  Träger der zwei alten Digests, keiner, der Alpine 3.24 nennt, und keine Stelle unter `spec/`, `docs/user/` oder `.github/`, die einen der bewegten
+  Werte führt.
 
 ## 4. Trigger
 
@@ -225,6 +242,48 @@ diese Sektion die Zeile `Gegenstand:` mit Kennung oder Grund und jedes Risiko
 aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
+
+**Belege des Implementers** (gemessen am 2026-12-23 am Stand `2e90eca3`, je Lauf
+der Exit-Code von `make` bzw. `docker` selbst; der Stand trägt die Go-Updates
+der PRs #16, #17 und #18, nicht die von #12 und #14):
+
+| Lauf | Exit | Gedruckte Zeile |
+|---|---|---|
+| `make image-stale` | 0 | `OK          golang:1.27-alpine == sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa` |
+| `make pin-stale-race` | 0 | `OK          TOOLCHAIN_RACE_IMAGE (golang:1.27) == sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a` |
+| `go version` in beiden Go-Images | 0 | `go version go1.27.5 linux/amd64` |
+| `make generated-sync` | 0 | `generated-sync: OK — das committete Erzeugnis ist byte-gleich der Ausgabe des gepinnten Generators (Stufe proto-export)`; `git diff 66993a09 -- gen` ist leer |
+| `make test` | 0 | 55 Zeilen `ok`, keine Zeile `FAIL` |
+| `make test-store` | 0 | keine Zeile `FAIL` |
+| `make test-replication` (PostgreSQL 18, nach `make test-store`) | 0 | `DB-Adapter-Coverage: 82.70% (gedeckt 956 von 1156 Statements; Profile gemergt: store,replication)` |
+| `make test-notify` | 0 | `ok` für `natsnotify` und `natsstream` |
+| `make image` | 0 | Image `sha256:e08afce2cbb2252c2d93cc1696881dec06627b5bbe78cc9f59be150219536720` |
+| `docker build -f examples/Dockerfile -t pg-change-feed-go1275:examples .` | 0 | `naming to docker.io/library/pg-change-feed-go1275:examples 0.0s done` |
+| `make gates` | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
+
+**CVE-Scan des lokal gebauten Images** (`TRIVY_IMAGE` aus dem `Makefile`,
+Trivy 0.75.0; das Image kommt als `docker save`-Archiv in den Container,
+`$ARCHIV` ist sein Pfad außerhalb des Repos), Exit 0:
+
+```text
+docker save -o "$ARCHIV" ghcr.io/pt9912/pg-change-feed:dev
+docker run --rm -v "$ARCHIV":/image.tar:ro aquasec/trivy@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa image --input /image.tar --severity CRITICAL,HIGH --exit-code 1
+
+│          Target           │   Type   │ Vulnerabilities │ Secrets │
+│ /image.tar (debian 12.15) │  debian  │        0        │    -    │
+│ pg-change-feed            │ gobinary │        0        │    -    │
+```
+
+Die Paketliste desselben Archivs (`--list-all-pkgs --format json`) nennt
+`stdlib` `v1.27.5`: das Binary trägt die neue Toolchain, und der Scan liest sie.
+**Gegenprobe:** `make image-cve` mit demselben `TRIVY_IMAGE` am selben Tag gegen
+das veröffentlichte `:latest` endet rot und druckt
+`Total: 13 (HIGH: 13, CRITICAL: 0)`, die `stdlib`-Funde mit `v1.27.1`. Die 0
+gilt für das ganze Image; die Funde außerhalb der stdlib deckt der Stand der PRs
+#16, #17 und #18, nicht dieser Slice.
+
+**Nicht gelaufen:** `make test-integration` und PostgreSQL 17 (§6, erstes
+Risiko).
 
 - **Was hat funktioniert:** <…>
 - **Was ging anders als geplant:** <…>
