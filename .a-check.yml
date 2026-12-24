@@ -12,7 +12,7 @@ layers:
   # `internal`, `application` und `adapters` fangen jeden Pfad auf, der keine
   # eigene Schicht hat. Sie haben keine Kante: Ein neues Paket, das eine andere
   # Schicht benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
-  # (ADR-0167).
+  # (ADR-0168).
   internal: ["internal/**"]
   application: ["internal/application/**"]
   adapters: ["internal/adapters/**"]
