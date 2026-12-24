@@ -155,7 +155,7 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0143 | Gate handbuch-public-doc-check, Nutzerdoku ohne Kennung (schärft ADR-0087) | Accepted | 2026-10-02 | [0143-handbuch-public-doc-check-gate-kennungsfreie-nutzerdoku.md](0143-handbuch-public-doc-check-gate-kennungsfreie-nutzerdoku.md) |
 | ADR-0144 | Meldungscodes statt interner Kennungen in Ausgaben (schärft ADR-0023/0049) | Accepted | 2026-10-02 | [0144-meldungscodes-nutzerseitige-kennungen.md](0144-meldungscodes-nutzerseitige-kennungen.md) |
 | ADR-0145 | SDK-Fehlertypen: Meldungscode als Eigenschaft (schärft ADR-0144) | Accepted | 2026-10-03 | [0145-sdk-meldungscodes-eigenschaft-der-fehlertypen.md](0145-sdk-meldungscodes-eigenschaft-der-fehlertypen.md) |
-| ADR-0146 | Pin-Inventar als Regel über alle Digest-Pins (schärft ADR-0051 Entscheidung 7) | Accepted | 2026-10-03 | [0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md](0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md) |
+| ADR-0146 | Pin-Inventar als Regel über alle Digest-Pins (schärft ADR-0051; → ADR-0164) | Accepted | 2026-10-03 | [0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md](0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md) |
 | ADR-0147 | C#-SDK: null-Literal-Ausnahme an der Basis (schärft ADR-0145 F. 4) | Accepted | 2026-10-04 | [0147-sdk-csharp-http-basis-null-literal-einschraenkung.md](0147-sdk-csharp-http-basis-null-literal-einschraenkung.md) |
 | ADR-0148 | Kotlin-SDK: grpc-api im README; Upgrade-Trigger erfüllt (schärft ADR-0064) | Accepted | 2026-10-04 | [0148-kotlin-sdk-grpc-api-readme-und-upgrade-trigger-erfuellt.md](0148-kotlin-sdk-grpc-api-readme-und-upgrade-trigger-erfuellt.md) |
 | ADR-0149 | OTLP-Metrik-Export als zweiter Zugriffsweg auf die Kennzahlen | Accepted | 2026-10-04 | [0149-otlp-metrik-export-mechanismus.md](0149-otlp-metrik-export-mechanismus.md) |
@@ -173,6 +173,7 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0161 | Baseline-Pins in ADRs/MR-Einträgen eingefroren (Supers. 0157/0159/0160, teilw.) | Accepted | 2026-10-07 | [0161-baseline-pins-in-adrs-und-mr-eintraegen-eingefroren.md](0161-baseline-pins-in-adrs-und-mr-eintraegen-eingefroren.md) |
 | ADR-0162 | Festlegungen zitat-vergleich/Teil-Range (Herkunft 0158–0161); MR-Umzug | Accepted | 2026-10-07 | [0162-schaerft-spec-038-039-und-umzug-aufgeloester-mr-eintraege.md](0162-schaerft-spec-038-039-und-umzug-aufgeloester-mr-eintraege.md) |
 | ADR-0163 | Festlegung docs-check; Provenance-Marker (Supers. 0094/0097 teilw.) | Accepted | 2026-10-10 | [0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md](0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md) |
+| ADR-0164 | Paket-Pin ohne Revision; Hebe-Anlass Server-Release (Supers. 0146 teilw.) | Accepted | 2026-12-24 | [0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md](0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md) |
 
 ## Konventionen
 
