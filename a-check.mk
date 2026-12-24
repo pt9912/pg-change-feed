@@ -6,7 +6,7 @@
 # Benutzerhandbuch (aufgabenorientiert, deutsch):
 #   https://github.com/pt9912/a-check/blob/main/docs/user/benutzerhandbuch.md
 #
-A_CHECK_IMAGE ?= ghcr.io/pt9912/a-check@sha256:2368f7b3a84f1dc5d075edccfe2201e19947d12fcbc8eaf4df84ef162d94f422
+A_CHECK_IMAGE ?= ghcr.io/pt9912/a-check@sha256:dee4e097e106c1c2d2ab909ee8cec41e285b86a9a9ac19354d03b90b2cfa81db
 
 # Maschinenform der §2-Schichten-Constraints (ADR-0041):
 # a-check haengt an GATE_CHECKS und laeuft damit im `make gates`-Buendel mit.
