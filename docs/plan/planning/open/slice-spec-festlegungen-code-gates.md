@@ -164,8 +164,9 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 
 **Start** (`open` → `next` → `in-progress`): `slice-spec-festlegungen-harness-werkzeuge`
 liegt in `done/` — §7 und das Muster der `Schärft:`-Kante existieren;
-`slice-acheck-wanduhr-verbot` liegt in `done/`, weil er den Vertrag ändert, den
-dieser Slice misst; danach Priorisierung durch den Auftraggeber, `in-progress/` trägt keinen Slice
+`slice-acheck-wanduhr-verbot` und `slice-driving-adapter-outbound-trennung`
+liegen in `done/`, weil beide den Vertrag ändern, den dieser Slice misst; danach
+Priorisierung durch den Auftraggeber, `in-progress/` trägt keinen Slice
 (WIP-Limit 1).
 
 **Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
