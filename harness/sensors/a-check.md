@@ -5,12 +5,15 @@
 Wird dieses Target rot, verletzt der Go-Baum eine der deklarierten
 Schichten-Regeln in `.a-check.yml` — die Maschinenform der
 Schichten-Constraints aus [`spec/architecture.md` §2](../../spec/architecture.md):
-Abhängigkeiten zeigen nach innen (`wrong-direction`, `app-impurity`,
-`port-impurity`), Driving und Driven Adapter importieren einander nicht
-(`lateral-adapter`), und Domain, Ports und Use Cases lesen die Wanduhr nicht
-direkt (`forbidden-construct`, in Ports `port-impurity`;
+Abhängigkeiten zeigen nach innen, Driving und Driven Adapter importieren
+einander nicht, und Driving Adapter importieren keine Outbound Ports; allein der
+Replication Stream darf es (`wrong-direction`,
+[`ADR-0166`](../../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)).
+Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
+(`forbidden-construct`, in der Schicht `ports` `port-impurity`;
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
-Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
+Dateien unter `composition_root` sind von diesen Regeln ausgenommen, darunter
+vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
 
 ## Grenze — was das Grün nicht abdeckt
 
@@ -26,17 +29,18 @@ Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
    einen Prüfbereich. Beobachten, nicht durchwinken.
 3. **Import-Ebene und Text, nur Go** — nicht gemeldet werden: ein Import
    eines Treibers oder Frameworks (etwa `pgx`) in Domain, Ports oder Use
-   Cases; Importe zwischen Adaptern derselben Seite; ein Driven Adapter, der
-   einen Inbound Port importiert; ein Import von `internal/bootstrap`; ein
-   Import einer anderen Schicht in unüblicher Schreibweise, etwa als Rohstring
-   oder hinter `;`. Das Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als
-   Text je Zeile, ohne Kommentare; Importe und Symbole kennt es nicht.
-   Ungemeldet bleibt deshalb jede Schreibweise, in der das Muster nicht
-   zusammenhängend dasteht, etwa ein Rohstring-Import von `time` in der Domain,
-   ein Alias, ein Punkt-Import oder ein Umbruch nach `time.` in Ports und Use
-   Cases. Diese Fälle bleiben Review-Prüfpflicht. Umgekehrt wird jeder Text
-   gemeldet, der das Muster enthält, etwa ein Zeichenketten-Literal oder
-   `uptime.Now`.
+   Cases; Importe zwischen Adaptern derselben Schicht (`http` und `grpc`, oder
+   zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
+   ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
+   Import von `internal/bootstrap`; ein Import einer anderen Schicht in
+   unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
+   Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
+   Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
+   jede Schreibweise, in der das Muster nicht zusammenhängend dasteht, etwa ein
+   Rohstring-Import von `time` in der Domain, ein Alias, ein Punkt-Import oder
+   ein Umbruch nach `time.` in Ports und Use Cases. Diese Fälle bleiben
+   Review-Prüfpflicht. Umgekehrt wird jeder Text gemeldet, der das Muster
+   enthält, etwa ein Zeichenketten-Literal oder `uptime.Now`.
 4. **Kein Runtime-Urteil** — der Lauf liest Quellen; Verhalten (Reihenfolge,
    Persistenz) prüfen Tests, nicht a-check. Permanent.
 
@@ -67,5 +71,6 @@ Exit nicht — sie stehen auf stderr und sind zu lesen, nicht zu ignorieren.
 supersedes [`ADR-0036`](../../docs/plan/adr); Änderungs-Ausnahmeklausel
 gefasst durch [`ADR-0068`](../../docs/plan/adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md)) ·
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md) ·
+[`ADR-0166`](../../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md) ·
 `.a-check.yml` (deklarativer Stand) · Image-Digest in
 `a-check.mk` (Pin-Hebung = bewusster Commit).

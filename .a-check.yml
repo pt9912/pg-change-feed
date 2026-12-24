@@ -7,20 +7,28 @@
 version: 1
 languages:
   go: ["**/*.go"]
+# Liegt eine Datei unter mehreren Globs, zählt der längste Pfad-Präfix.
 layers:
   domain:   ["internal/domain/**"]
+  # `ports` trägt jedes Paket unter `port/` außer den Outbound Ports: die
+  # Inbound Ports, `apiauth`, `apifault` und `logport`.
   ports:    ["internal/application/port/**"]
+  outbound: ["internal/application/port/outbound/**"]
   app:      ["internal/application/usecase/**"]
-  adapters: ["internal/adapters/**"]
+  # `stream` ist der Replication Stream, der einzige Driving Adapter mit einer
+  # Kante nach `outbound` (ADR-0166). Jeder andere Pfad unter `driving/`, auch
+  # ein neuer, gehört zu `driving`.
+  driving:  ["internal/adapters/driving/**"]
+  stream:   ["internal/adapters/driving/replication/**"]
+  driven:   ["internal/adapters/driven/**"]
   # `tooling` ist keine Komponente der Sicht (§2), sondern die Gate-Scope-
   # Gruppe des Go-Codes unter `tools/**`, der keinen Hexagon-Layer bildet.
   # `tools/harness/**` trägt die Wegwerf-Clients: Sie sprechen den
   # gRPC-Stream über den erzeugten Protokoll-Stub der Vertragsfläche
   # (`gen/cdc/stream/v1`, Gruppe `contract`) real über das Netz an und
   # verdrahten nichts (ADR-0076). `tools/schema/rolloutguard/` liest
-  # ausschließlich den
-  # `--plan-only`-Report von `make schema-rollout` und importiert nichts aus
-  # `domain`, `ports`, `app`, `adapters` oder `contract`.
+  # ausschließlich den `--plan-only`-Report von `make schema-rollout` und
+  # importiert keine andere Schicht.
   tooling:  ["tools/harness/**", "tools/schema/**"]
   # `examples` ist keine Komponente der Sicht (§2), sondern die Gate-Scope-
   # Gruppe der öffentlichen Beispiel-Clients unter `examples/**`
@@ -33,58 +41,71 @@ layers:
   # `examples/nats-client` spricht das Wecksignal über
   # `github.com/nats-io/nats.go` samt nachfolgender HTTP-Abfrage an, und
   # `examples/nats-stream-client` abonniert über dasselbe
-  # Fremdmodul den dritten, vollinhaltstragenden Zustellweg — ohne einen
-  # Bereich von `domain`, `ports`, `app` oder `adapters` zu importieren. Ein
-  # Import aus einer dieser vier Gruppen in `examples/**` bleibt
-  # `wrong-direction`.
+  # Fremdmodul den dritten, vollinhaltstragenden Zustellweg. Ein Import aus
+  # `internal/**` in `examples/**` bleibt `wrong-direction`.
   examples: ["examples/**"]
   # `contract` ist keine Komponente der Sicht (§2), sondern die Gate-Scope-
-  # Gruppe der erzeugten Vertragsfläche unter `gen/**` (`slice-097`,
-  # `ADR-0076`): der aus `proto/cdc/stream/v1/changestream.proto` erzeugte
-  # Go-Code, umgezogen vom privaten `internal/adapters/driving/grpc/streamv1`
-  # an diesen öffentlichen Pfad, damit sowohl `adapters` als auch `tooling`
-  # ihn referenzieren können, ohne dass eine der beiden Gruppen die andere
-  # referenziert.
+  # Gruppe der erzeugten Vertragsfläche unter `gen/**` (ADR-0076): der aus
+  # den `.proto`-Quellen erzeugte Go-Code liegt an einem öffentlichen Pfad,
+  # damit `driving`, `tooling` und `examples` ihn referenzieren können, ohne
+  # einander zu referenzieren.
   contract: ["gen/**"]
 edges:
   # Abhängigkeiten zeigen nach innen (ADR-0002): Ports und Use Cases
   # referenzieren die Domain; Adapter referenzieren Ports und Domain-Typen
   # (Mapper übersetzen) — nicht umgekehrt.
   - {from: ports,    to: domain}
+  - {from: outbound, to: domain}
+  # `apifault` klassifiziert Fehlerwerte der Outbound Ports; `outbound` führt
+  # `LogPort` und `NoopLog` als Alias auf `logport`.
+  - {from: ports,    to: outbound}
+  - {from: outbound, to: ports}
   - {from: app,      to: domain}
   - {from: app,      to: ports}
-  - {from: adapters, to: ports}
-  - {from: adapters, to: domain}
-  # `adapters` → `contract` (neu, `slice-097`): `server.go` importiert den
-  # erzeugten Protokoll-Stub jetzt vom öffentlichen Pfad `gen/cdc/stream/v1`.
-  - {from: adapters, to: contract}
-  # `tooling` → `contract` (neu, `slice-097`): `tools/harness/grpcclient`
-  # importiert denselben Stub vom öffentlichen Pfad.
-  - {from: tooling,  to: contract}
-  # `examples` → `contract` (neu, `slice-095`): `examples/grpc-client`
-  # importiert den erzeugten Protokoll-Stub vom öffentlichen Pfad
-  # `gen/cdc/stream/v1`, genau wie `adapters` und `tooling` es bereits tun.
-  - {from: examples, to: contract}
-  # `tooling` → `adapters` ist ZURÜCKGENOMMEN: Die Kante
-  # (ADR-0068) trug ausschließlich den Zugriff auf den Protokoll-Stub, der
-  # damals unter `internal/adapters/driving/grpc/streamv1` lag. Der Stub
-  # liegt jetzt unter `gen/cdc/stream/v1` (Gruppe `contract`, siehe oben) —
-  # die Kante ist damit gegenstandslos und entfällt. Ein Import aus `app`,
-  # `ports`, `domain` oder `adapters` in `tools/harness/**` bleibt
+  - {from: app,      to: outbound}
+  # Die Kante `driving` → `outbound` gibt es nicht: Ein Driving Adapter spricht
+  # über Inbound Ports. `stream` → `outbound` gilt für das ganze Paket, erlaubt
+  # ist dort nur `SchemaStorePort` samt seinen Fehlerwerten (ADR-0166).
+  - {from: driving,  to: ports}
+  - {from: driving,  to: domain}
+  - {from: stream,   to: ports}
+  - {from: stream,   to: outbound}
+  - {from: stream,   to: domain}
+  - {from: driven,   to: ports}
+  - {from: driven,   to: outbound}
+  - {from: driven,   to: domain}
+  # Den erzeugten Protokoll-Stub benutzen der gRPC-Adapter, der Wegwerf-Client
+  # `tools/harness/grpcclient` und `examples/grpc-client`. `tooling` hat keine
+  # Kante auf eine Schicht unter `internal/**`; ein solcher Import bleibt
   # `wrong-direction`.
+  - {from: driving,  to: contract}
+  - {from: tooling,  to: contract}
+  - {from: examples, to: contract}
 
 # Wanduhr (`ADR-0165`): Ports und Use Cases lesen die Zeit über den
 # `ClockPort`, die Domain importiert `time` nicht. Die Muster sind Text: ein
 # Alias-Import (`import t "time"`) in Ports oder Use Cases bleibt ungemeldet.
+# `outbound` ist eine eigene Schicht und braucht deshalb die eigene Zeile.
 forbidden_constructs:
   domain: ['"time"']
   ports: ["time.Now", "time.Since", "time.Until"]
+  outbound: ["time.Now", "time.Since", "time.Until"]
   app: ["time.Now", "time.Since", "time.Until"]
 
 # Composition Root (`ADR-0026`): die Verdrahtung konkreter Adapter lebt in
 # `internal/bootstrap` und `cmd` — und in den Verdrahtungs-Tests, die
 # denselben Aufbau als Test tragen (MVP-Integrationstest gegen die
 # Compose-Umgebung, `test/integration`).
-composition_root: ["internal/bootstrap/**", "cmd/**", "test/integration/**"]
+# Die vier Testdateien verdrahten nichts: Sie geben Fehlerwerte der Outbound
+# Ports in ihre Fakes und sind hier von allen Schichten-Regeln ausgenommen
+# (ADR-0166).
+composition_root:
+  - "internal/bootstrap/**"
+  - "cmd/**"
+  - "test/integration/**"
+  - "internal/adapters/driving/grpc/administration_test.go"
+  - "internal/adapters/driving/http/diagnose_test.go"
+  - "internal/adapters/driving/http/errorcode_test.go"
+  - "internal/adapters/driving/http/readchanges_test.go"
 markers:
   ignore_symbols: []

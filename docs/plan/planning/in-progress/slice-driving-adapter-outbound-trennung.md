@@ -112,6 +112,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `internal/adapters/driving/replication/receive/receive.go` | update | Import `logport` zusätzlich; `outbound` bleibt für `SchemaStorePort` |
 | `internal/adapters/driving/replication/receive/seam_test.go` | update | Import `outbound` → `logport` |
 | `.a-check.yml` · `harness/sensors/a-check.md` · `harness/README.md` | update | Texte unten |
+| `internal/adapters/driving/http/server.go`, Paket-Kommentar | update (Nachzug des Implementers) | er zitierte den Glob `adapters: ["internal/adapters/**"]`, den die neue Konfiguration nicht mehr führt; im Commit der Konfiguration |
 
 In allen Dateien unter `driving` wird `outbound.LogPort` zu `logport.LogPort` und
 `outbound.NoopLog` zu `logport.NoopLog`, auch in Kommentaren.

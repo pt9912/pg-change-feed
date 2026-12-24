@@ -3,10 +3,9 @@
 // Handlern. Der Adapter importiert ausschließlich Inbound Ports
 // (`internal/application/port/inbound`) und Domain-Typen zur
 // Request-/Response-Übersetzung — keine Driven-Adapter-Interna, keine
-// Application-Interna (`ADR-0057` Teilfrage 4, bereits maschinell über
-// `a-check` durchgesetzt: der Glob `adapters: ["internal/adapters/**"]`
-// erfasst dieses Verzeichnis bereits, keine `.a-check.yml`-Änderung
-// nötig).
+// Application-Interna (`ADR-0057` Teilfrage 4), maschinell geprüft über
+// `a-check`: dieses Verzeichnis gehört in `.a-check.yml` zur Schicht
+// `driving`.
 package http
 
 import (
