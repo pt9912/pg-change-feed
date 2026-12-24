@@ -76,13 +76,13 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
       beider Stände an einer Kopie des Baums im Scratchpad mit je einem
       verbotenen Import für `wrong-direction` und `lateral-adapter` und einer
       Datei ohne Schicht: gleiche Befundzeilen, gleicher Exit.
-- [ ] **Hebung (Liefer-Punkt 2).** `a-check.mk` trägt den neuen Index-Digest;
+- [x] **Hebung (Liefer-Punkt 2).** `a-check.mk` trägt den neuen Index-Digest;
       `make a-check`, `make a-check-graph` (Ausgabe alt gegen neu verglichen) und
       `make pin-stale-acheck` enden mit Exit 0.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+- [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
@@ -168,11 +168,26 @@ sind stdout, stderr und Exit beider Stände gleich:
 ```suchlauf
 a081ed6f 1 -n -E '2368f7b3a84f' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 a081ed6f 2 -n -E 'v0\.23\.2' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E '2368f7b3a84f' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+diff 1 -n -E 'dee4e097e106' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+a081ed6f 2 -n -E '2368f7b3' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+diff 1 -n -E '2368f7b3' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+a081ed6f 2 -n -E 'v?0\.23(\.[0-9]+)?([^0-9]|$)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+diff 2 -n -E 'v?0\.23(\.[0-9]+)?([^0-9]|$)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+a081ed6f 1 -n -E '(zehn|neun|10|9) Regel(modul|n)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+diff 1 -n -E '(zehn|neun|10|9) Regel(modul|n)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+a081ed6f 2 -n -E 'pfad(getrieben ausdr|ausdr)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
+diff 2 -n -E 'pfad(getrieben ausdr|ausdr)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!.harness/baseline'
 ```
 
-  Die zwei Versionsnennungen stehen in `slice-spec-festlegungen-code-gates` §6
-  und beschreiben einen vergangenen Bump; sie bleiben. Der Implementer ergänzt
-  die `diff`-Zeilen.
+  Die Versionsnennungen und der gekürzte Digest stehen in
+  `slice-spec-festlegungen-code-gates` §6 und beschreiben einen vergangenen Bump;
+  sie bleiben. Eine Stand-Angabe ohne Versionsnummer trägt nur `ADR-0041`
+  („zehn Regelmodule“): `Accepted`, sie nennt den Stand ihrer Abfassung. Die
+  Aussage zur Ausdrückbarkeit der `time`-Regel (`ADR-0041` und
+  `harness/sensors/a-check.md` §Grenze Punkt 3) ist in §7 gemeldet.
+  `harness/sensors/a-check.md` bleibt unverändert: Ausgabe und Ausgänge sind
+  in beiden Ständen gleich.
 
 ## 4. Trigger
 
@@ -229,6 +244,37 @@ Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
 gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
 Risiken aus §6 · Drei Paarungen.
+
+**Belege des Implementers** (2026-12-24; Exit-Code je Lauf direkt gelesen):
+
+| Lauf | Stand | Exit | Gedruckte Zeile oder Ergebnis |
+|---|---|---|---|
+| `docker buildx imagetools inspect` für `:latest` und für `:v0.26.0` | Registry | 0, 0 | beide `Digest: sha256:dee4e097e106c1c2d2ab909ee8cec41e285b86a9a9ac19354d03b90b2cfa81db`, Index mit `linux/amd64` und `linux/arm64`; Label `org.opencontainers.image.version` am Digest `0.26.0` |
+| Vergleich beider Stände | Kopien von `8e6d5af6` | §3 | Tabelle in §3 |
+| `make a-check` | `96374bc9` | 0 | `gesamt: 0 Befund(e)` |
+| `make a-check-graph` mit altem und neuem Digest | Baum von `8e6d5af6` | 0, 0 | Mermaid-Ausgabe ohne die Kommandozeile von `make`: `cmp` Exit 0 |
+| `make pin-stale-acheck` | `96374bc9` | 0 | `OK          A_CHECK_IMAGE (ghcr.io/pt9912/a-check:latest) == sha256:dee4e097…` |
+| `make gates` | `96374bc9` | 0 | `gesamt: 0 Befund(e)`, `d-check: 1878 Datei(en) geprüft, 0 Befund(e)` |
+
+**Gemeldet, nicht geändert** (Adressat Planner und Architect):
+
+- **`time`-Regel.** v0.26.0 meldet einen `time`-Import in `domain` und `app`,
+  wenn `.a-check.yml` `forbidden_constructs` mit dem Muster `"time"` an beiden
+  Schichten trägt (Kopie: Exit 1, vier Befunde `forbidden-construct`, einer davon aus der
+  eingebauten Datei); v0.23.2
+  lehnt denselben Eintrag mit Exit 2 ab. Das berührt den
+  Re-Evaluierungs-Trigger von
+  [`ADR-0041`](../../adr/0041-a-check-maschinenform-architekturpruefung.md) und
+  `harness/sensors/a-check.md` §Grenze Punkt 3. Dieselbe Probe trifft im Bestand
+  `internal/application/usecase/exportmetrics/service.go` und zwei Testdateien
+  unter `internal/application/usecase/`; ob das der Regel aus
+  [`ADR-0040`](../../adr/0040-clockport.md) widerspricht, ist nicht beurteilt.
+- **Regelnamen im Vertrag.** `harness/sensors/a-check.md` §Vertrag nennt
+  `core-impurity`, `tech-leak` und `construct-leak`. In beiden Ständen kann
+  keine davon an der geltenden `.a-check.yml` feuern: die Rolle `domain` folgt
+  nur aus dem Schichtnamen `core` oder einem `role`-Schlüssel, `tech` und
+  `constructs` sind nicht gesetzt. Ein verbotener Import aus `domain` wird als
+  `wrong-direction` gemeldet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
