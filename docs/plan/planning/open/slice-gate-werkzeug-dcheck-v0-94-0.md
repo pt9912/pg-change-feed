@@ -63,13 +63,12 @@ ist belegt, dass sich nicht ändert, was sie melden oder durchlassen.
   der je eine eigene ADR braucht (Muster
   [`ADR-0072`](../../adr/0072-hostpaths-modul-aktiviert-ohne-ausnahme.md)).
 - **Eine Zeilen- oder Größengrenze für `.claude/commands/implement-slice.md`**
-  — ein anderer Vorgang. Das Modul `file` trägt sie bereits im Stand v0.86.1 und
-  greift nicht per Default; sie hängt nicht an dieser Hebung. Vor der Grenze
-  steht die Auslagerung von Schritten in Sensor-Verträge und Skills, nicht die
-  Kürzung des Textes.
-- **Die RTM auf Slices mit Namens-Kennung umstellen** — ein anderer Vorgang: er
-  ändert, was als Deckung einer Anforderung gilt. Dieser Slice hält die heutige
-  Erkennung fest (Liefer-Punkt 2).
+  — `slice-dcheck-modul-file-aktivieren`, nach der Auslagerung in
+  `slice-harness-implement-slice-aufteilen`. Dieser Slice liefert dafür nur das
+  `--disable file` der isolierten Ziele.
+- **Die RTM auf Slices mit Namens-Kennung umstellen** —
+  `slice-doc-trace-namens-slices-aus-done`: er ändert, was als Deckung einer
+  Anforderung gilt. Dieser Slice hält die heutige Erkennung fest (Liefer-Punkt 2).
 - **`make doc-manual`** aus `--print-mk` übernehmen — Bequemlichkeit ohne
   Bedarf; der Aufruf `--manual` geht auch ohne Ziel.
 - **Jede Veröffentlichung** — sie braucht eine eigene Nutzerfreigabe.
@@ -261,9 +260,8 @@ dasteht.
   **Ausgang:** offen bis Closure.
 - **Die RTM bleibt für Slices mit Namens-Kennung blind.** Der Schlüssel hält den
   heutigen Stand; seit `slice-105` tragen neue Slices Namen, die Spalte *Slices*
-  altert also. Gemessene Alternative für einen eigenen Vorgang: die neue
-  Erkennung mit `trace.slices.dir: docs/plan/planning/done` — die
-  Probe-Anforderung aus §3 bleibt dann `WAISE`. — **Ausgang:** offen bis Closure.
+  altert also. Adresse: `slice-doc-trace-namens-slices-aus-done`. — **Ausgang:**
+  offen bis Closure.
 
 ## 7. Closure-Notiz
 
