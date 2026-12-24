@@ -1,9 +1,10 @@
 Zustand: offen — Schwelle (3×) erreicht, Ausgang weist der Lese-Schritt der nächsten
 Welle-Closure zu. Für Digest-Pins ist der Träger gebaut und der Runner-Lauf gelesen;
-für die `apk`-Revision `protobuf-dev` im `Dockerfile` gibt es keinen
-(evidence/slice-go-1-27-5-digest-und-protobuf-dev.md), und der
-Re-Evaluierungs-Trigger der Träger-ADR für einen solchen Pin wartet auf ein
-Architect-Verdikt.
+für die `apk`-Revision `protobuf-dev` im `Dockerfile`
+(evidence/slice-go-1-27-5-digest-und-protobuf-dev.md) entscheidet
+[`ADR-0164`](../../../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md):
+kein Sensor, der Pin nennt die Version ohne Revision. Vorschlag für den Ausgang:
+*verkörpert* in `ADR-0146` (P10) und `ADR-0164`.
 Das Pin-Inventar von
 [`ADR-0051`](../../../../adr/0051-cicd-pipeline-github-actions.md)
 (`Accepted`) führte den PostgreSQL-17-Pin und fünf Basis-Images der
