@@ -5,10 +5,12 @@
 Wird dieses Target rot, verletzt der Go-Baum eine der deklarierten
 Schichten-Regeln in `.a-check.yml` — die Maschinenform der
 Schichten-Constraints aus [`spec/architecture.md` §2](../../spec/architecture.md):
-Abhängigkeiten zeigen nach innen (`wrong-direction`, `core-impurity`,
-`app-impurity`), Adapter sind lateral getrennt (`lateral-adapter`), Technik
-leakt nicht in Ports (`tech-leak`, `port-impurity`), Composition Root außer
-`bootstrap`/`cmd` verdrahtet nicht (`construct-leak`).
+Abhängigkeiten zeigen nach innen (`wrong-direction`, `app-impurity`,
+`port-impurity`), Driving und Driven Adapter importieren einander nicht
+(`lateral-adapter`), und Domain, Ports und Use Cases lesen die Wanduhr nicht
+direkt (`forbidden-construct`, in Ports `port-impurity`;
+[`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
+Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
 
 ## Grenze — was das Grün nicht abdeckt
 
@@ -22,11 +24,16 @@ leakt nicht in Ports (`tech-leak`, `port-impurity`), Composition Root außer
 2. **Auflösungs-Hinweis ist kein Grün** — löst kein Symbol auf eine Schicht
    auf, meldet der Lauf einen Hinweis; „alles grün“ sagt dann nichts über
    einen Prüfbereich. Beobachten, nicht durchwinken.
-3. **Nur Pfad-/Import-Ebene, nur Go** — die `time`-Import-Regel der
-   [`ADR-0040`](../../docs/plan/adr)-Fitness (Domain/Use-Cases importieren `time` nicht) ist nicht
-   pfadgetrieben ausdrückbar; sie bleibt Review-Prüfpflicht bis zum
-   Re-Evaluierungs-Trigger von [`ADR-0041`](../../docs/plan/adr/README.md).
-   Permanent bis zu ergänzendem Tooling.
+3. **Import-Ebene und Text, nur Go** — nicht gemeldet werden: ein Import
+   eines Treibers oder Frameworks (etwa `pgx`) in Domain, Ports oder Use
+   Cases; Importe zwischen Adaptern derselben Seite; ein Driven Adapter, der
+   einen Inbound Port importiert; ein Import von `internal/bootstrap`; ein
+   Import einer anderen Schicht in Rohstring-Form oder hinter `;`; in der
+   Domain ein Import von `time` in Rohstring-Form; in Ports und Use Cases ein
+   Wanduhr-Aufruf über einen Alias oder Punkt-Import von `time`. Diese Fälle
+   bleiben Review-Prüfpflicht. Umgekehrt meldet das Wanduhr-Verbot auch
+   Zeichenketten-Literale: `"time"` in der Domain, `time.Now`, `time.Since`
+   und `time.Until` in Ports und Use Cases.
 4. **Kein Runtime-Urteil** — der Lauf liest Quellen; Verhalten (Reihenfolge,
    Persistenz) prüfen Tests, nicht a-check. Permanent.
 
@@ -56,5 +63,6 @@ Exit nicht — sie stehen auf stderr und sind zu lesen, nicht zu ignorieren.
 [`ADR-0041`](../../docs/plan/adr/README.md) (Maschinenform der §2-Constraints,
 supersedes [`ADR-0036`](../../docs/plan/adr); Änderungs-Ausnahmeklausel
 gefasst durch [`ADR-0068`](../../docs/plan/adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md)) ·
+[`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md) ·
 `.a-check.yml` (deklarativer Stand) · Image-Digest in
 `a-check.mk` (Pin-Hebung = bewusster Commit).

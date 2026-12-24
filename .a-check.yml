@@ -73,6 +73,14 @@ edges:
   # `ports`, `domain` oder `adapters` in `tools/harness/**` bleibt
   # `wrong-direction`.
 
+# Wanduhr (`ADR-0165`): Ports und Use Cases lesen die Zeit über den
+# `ClockPort`, die Domain importiert `time` nicht. Die Muster sind Text: ein
+# Alias-Import (`import t "time"`) in Ports oder Use Cases bleibt ungemeldet.
+forbidden_constructs:
+  domain: ['"time"']
+  ports: ["time.Now", "time.Since", "time.Until"]
+  app: ["time.Now", "time.Since", "time.Until"]
+
 # Composition Root (`ADR-0026`): die Verdrahtung konkreter Adapter lebt in
 # `internal/bootstrap` und `cmd` — und in den Verdrahtungs-Tests, die
 # denselben Aufbau als Test tragen (MVP-Integrationstest gegen die
