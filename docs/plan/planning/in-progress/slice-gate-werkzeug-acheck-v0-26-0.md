@@ -87,9 +87,9 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
@@ -223,8 +223,12 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - **Eine nicht im Changelog genannte Änderung verschiebt die Reichweite.** Der
-  Vergleich deckt drei Befundklassen, nicht alle. — **Ausgang:** offen bis
-  Closure.
+  Vergleich deckt nicht alle Befundklassen. — **Ausgang:** *entfallen* — das
+  Review hat den Quelltext-Diff aller fünf Versionen gelesen und keine solche
+  Änderung gefunden. Implementer, Review und Verifikation haben beide Stände
+  getrennt an eigenen Kopien verglichen, auch an `app-impurity`,
+  `port-impurity` und am Konfigurationsfehler: Befunde und Exit sind an der
+  geltenden Konfiguration überall gleich.
 
 ## 7. Closure-Notiz
 
@@ -269,12 +273,71 @@ Risiken aus §6 · Drei Paarungen.
   `internal/application/usecase/exportmetrics/service.go` und zwei Testdateien
   unter `internal/application/usecase/`; ob das der Regel aus
   [`ADR-0040`](../../adr/0040-clockport.md) widerspricht, ist nicht beurteilt.
+  Den Import melden beide Stände schon über `tech` mit `^time$`; neu ist, dass
+  `forbidden_constructs` den Aufruf je Schicht verbieten kann.
 - **Regelnamen im Vertrag.** `harness/sensors/a-check.md` §Vertrag nennt
   `core-impurity`, `tech-leak` und `construct-leak`. In beiden Ständen kann
   keine davon an der geltenden `.a-check.yml` feuern: die Rolle `domain` folgt
   nur aus dem Schichtnamen `core` oder einem `role`-Schlüssel, `tech` und
   `constructs` sind nicht gesetzt. Ein verbotener Import aus `domain` wird als
   `wrong-direction` gemeldet.
+
+**Beantwortet** sind beide Punkte im Architect-Verdikt
+`architect-verdict-acheck-v0-26-0-zeit-regel-und-regelnamen` und in
+[`ADR-0165`](../../adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md): Der
+Trigger von
+[`ADR-0041`](../../adr/0041-a-check-maschinenform-architekturpruefung.md) ist
+gegenstandslos, das Wanduhr-Verbot prüft künftig a-check, und der Vertrag wird
+berichtigt. Die Umsetzung trägt `slice-acheck-wanduhr-verbot`; Pin,
+`.a-check.yml` und Vertrag bleiben in diesem Slice unverändert.
+
+**Post-Push-Läufe am Stand `3d01f458`** (gemessen mit `gh api`): `ci`
+51534977302 grün; `e2e` 51534977214 grün (PostgreSQL 17 und 18), beide im
+ersten Versuch; `examples` 51534977066 im ersten Versuch rot im Kotlin-Job
+159269986127, im zweiten grün (C# und Kotlin). Der rote Versuch brach beim
+Image-Bau in `./gradlew --no-daemon help` ab, weil `repo.maven.apache.org` mit
+HTTP 429 antwortete; ein Test lief nicht. Den Neustart hat der Nutzer
+freigegeben (übernommen vom Auftraggeber).
+
+- **Was hat funktioniert:** Das Urteil je Version stand vor dem Pin-Commit.
+  Review und Verifikation haben es mit eigenen Proben wiederholt und keinen
+  Unterschied gefunden.
+- **Was ging anders als geplant:** Der Vergleich beider Stände zeigte Mängel am
+  Bestand, die nichts mit der Hebung zu tun haben: Der Vertrag nennt drei Regeln,
+  die hier nicht feuern können, und verschweigt mehrere Formen, die a-check nicht
+  meldet.
+- **Befunde aus Review und Verifikation:**
+  - F-1 (LOW, `time`-Regel unvollständig berichtet): oben am Punkt
+    „`time`-Regel“ ergänzt.
+  - F-2 (INFO, Rohstring-Import und Import hinter `;`), F-3 (INFO, Importe
+    zwischen Driving Adaptern) und V-1 (INFO, dasselbe zwischen Driven
+    Adaptern): keine Folge der Hebung. Die Grenzen nennt künftig
+    `harness/sensors/a-check.md` §Grenze Punkt 3, Adresse ist
+    `slice-acheck-wanduhr-verbot` (Liefer-Punkt 2).
+- **Steering-Loop-Eintrag:** benannte Lücke, nicht verkörpert: Ein
+  Sensor-Vertrag kann Regeln zusagen, die an der geltenden Konfiguration nicht
+  feuern. Ein Vergleich zweier Werkzeugstände zeigt das nicht, beide sind gleich
+  still; erst eine Probe je im Vertrag genannter Regel zeigt es.
+- **Trigger-Audit:** ADR — der Trigger von
+  [`ADR-0041`](../../adr/0041-a-check-maschinenform-architekturpruefung.md) ist
+  mit [`ADR-0165`](../../adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)
+  beantwortet. Carveout — keiner aktiv. Coverage-Gate — Endstufe 80. Hard Rule —
+  nichts fällig.
+- **Beobachtungs-Register (`../observations/`):**
+  - `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open/`: Beleg
+    `evidence/slice-gate-werkzeug-acheck-v0-26-0.md` ergänzt (F-2, F-3, V-1) —
+    Zähler 3×, **Schwelle erreicht**. Den Ausgang entscheidet der Architect;
+    die Vorlage steht in der `state.md`, die Frist ist die Closure von
+    `slice-acheck-wanduhr-verbot` (dort §2).
+  - `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot/`: neu angelegt mit zwei
+    Belegen, `evidence/slice-gate-werkzeug-acheck-v0-26-0.md` und nachgetragen
+    `evidence/slice-go-1-27-5-digest-und-protobuf-dev.md` (dort nur in der
+    Closure-Notiz benannt) — Zähler 2×, offen.
+  - Unter dem Deckel, ohne Datei: Review F-1 (LOW, vor dem Merge gefunden,
+    Träger-Typ Slice-Plan) in
+    `BEO-PGC/dod-begruendung-unzutreffende-tatsachenbehauptung` (13×).
+- **Folge-Slices:** `slice-acheck-wanduhr-verbot`.
+- **Risiken aus §6:** ein Risiko, *entfallen*; Beleg in §6.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
