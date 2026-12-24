@@ -143,8 +143,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
 **Start** (`next` → `in-progress`): `in-progress/` trägt keinen Slice (WIP-Limit
-1). Vorgesehen ist er nach `slice-pin-hebung-d-migrate-v1-18-1`; fachlich hängt er
-von keinem anderen Slice ab.
+1). Vorgesehen ist er nach `slice-doc-trace-namens-slices-aus-done`; fachlich hängt
+er von keinem anderen Slice ab.
 
 **Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
 
