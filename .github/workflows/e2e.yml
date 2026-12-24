@@ -48,7 +48,7 @@ name: e2e
 # Prozessumgebung, `make image`/`make test-integration` laufen unveraendert.
 # Der PostgreSQL-17-Pin ist der Index-Digest von `postgres:17-alpine`
 # (`docker buildx imagetools inspect postgres:17-alpine --format
-# '{{.Manifest.Digest}}'`, ermittelt 2026-10-03) — Pin-Hebung = bewusster
+# '{{.Manifest.Digest}}'`, ermittelt 2026-12-24) — Pin-Hebung = bewusster
 # Commit (Modul 14).
 
 "on":
