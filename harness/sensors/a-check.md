@@ -28,12 +28,15 @@ Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
    eines Treibers oder Frameworks (etwa `pgx`) in Domain, Ports oder Use
    Cases; Importe zwischen Adaptern derselben Seite; ein Driven Adapter, der
    einen Inbound Port importiert; ein Import von `internal/bootstrap`; ein
-   Import einer anderen Schicht in Rohstring-Form oder hinter `;`; in der
-   Domain ein Import von `time` in Rohstring-Form; in Ports und Use Cases ein
-   Wanduhr-Aufruf über einen Alias oder Punkt-Import von `time`. Diese Fälle
-   bleiben Review-Prüfpflicht. Umgekehrt meldet das Wanduhr-Verbot auch
-   Zeichenketten-Literale: `"time"` in der Domain, `time.Now`, `time.Since`
-   und `time.Until` in Ports und Use Cases.
+   Import einer anderen Schicht in unüblicher Schreibweise, etwa als Rohstring
+   oder hinter `;`. Das Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als
+   Text je Zeile, ohne Kommentare; Importe und Symbole kennt es nicht.
+   Ungemeldet bleibt deshalb jede Schreibweise, in der das Muster nicht
+   zusammenhängend dasteht, etwa ein Rohstring-Import von `time` in der Domain,
+   ein Alias, ein Punkt-Import oder ein Umbruch nach `time.` in Ports und Use
+   Cases. Diese Fälle bleiben Review-Prüfpflicht. Umgekehrt wird jeder Text
+   gemeldet, der das Muster enthält, etwa ein Zeichenketten-Literal oder
+   `uptime.Now`.
 4. **Kein Runtime-Urteil** — der Lauf liest Quellen; Verhalten (Reihenfolge,
    Persistenz) prüfen Tests, nicht a-check. Permanent.
 

@@ -79,7 +79,8 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 - [x] **Vertrag und Index (Liefer-Punkt 2).** `harness/sensors/a-check.md`
       (§Vertrag, §Grenze Punkt 3, §Bindung) und die Zeile `make a-check` in
       `harness/README.md` §Sensors tragen die Texte aus §3. Beleg: Commit
-      `6a948cb0`, je Aussage ein Lauf in §7.
+      `6a948cb0`, §Grenze Punkt 3 in der Schlussfassung aus der Fixrunde; Läufe
+      in §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
@@ -90,9 +91,12 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
       `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open` (3×): Der Architect weist
       ihn zu; die Vorlage steht in der `state.md` des Eintrags. Kein Liefer-Punkt
       und keine Bedingung für den Start.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
+      Beleg: `review-slice-acheck-wanduhr-verbot` (Commit `1b632fe1`), 0 HIGH,
+      0 MEDIUM, 1 LOW, 3 INFO; F-1 und F-2 beantwortet durch
+      `architect-verdict-acheck-grenze-punkt-3-schluss`.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
@@ -141,20 +145,23 @@ Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
 ```
 
    §Grenze Punkt 3 wird ersetzt durch (Quelle dieses Textes ist das Verdikt
-   `architect-verdict-acheck-grenze-punkt-3` §1; es löst Punkt 3 des oben
-   genannten Verdikts ab):
+   `architect-verdict-acheck-grenze-punkt-3-schluss` §1; es löst die Texte zu
+   Punkt 3 aus den beiden früheren Verdikten ab):
 
 ```text
 3. **Import-Ebene und Text, nur Go** — nicht gemeldet werden: ein Import
    eines Treibers oder Frameworks (etwa `pgx`) in Domain, Ports oder Use
    Cases; Importe zwischen Adaptern derselben Seite; ein Driven Adapter, der
    einen Inbound Port importiert; ein Import von `internal/bootstrap`; ein
-   Import einer anderen Schicht in Rohstring-Form oder hinter `;`; in der
-   Domain ein Import von `time` in Rohstring-Form; in Ports und Use Cases ein
-   Wanduhr-Aufruf über einen Alias oder Punkt-Import von `time`. Diese Fälle
-   bleiben Review-Prüfpflicht. Umgekehrt meldet das Wanduhr-Verbot auch
-   Zeichenketten-Literale: `"time"` in der Domain, `time.Now`, `time.Since`
-   und `time.Until` in Ports und Use Cases.
+   Import einer anderen Schicht in unüblicher Schreibweise, etwa als Rohstring
+   oder hinter `;`. Das Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als
+   Text je Zeile, ohne Kommentare; Importe und Symbole kennt es nicht.
+   Ungemeldet bleibt deshalb jede Schreibweise, in der das Muster nicht
+   zusammenhängend dasteht, etwa ein Rohstring-Import von `time` in der Domain,
+   ein Alias, ein Punkt-Import oder ein Umbruch nach `time.` in Ports und Use
+   Cases. Diese Fälle bleiben Review-Prüfpflicht. Umgekehrt wird jeder Text
+   gemeldet, der das Muster enthält, etwa ein Zeichenketten-Literal oder
+   `uptime.Now`.
 ```
 
    `ADR-0165` steht im Vertragstext und in §Bindung als Link.
@@ -185,7 +192,7 @@ diff 1 -n -E 'core-impurity|tech-leak|construct-leak|lateral getrennt' -- . ':!d
 diff 8 -n -E 'forbidden[_-]construct' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 4 -n -E 'pfad(getrieben ausdr|ausdr)|`time`-(Import|Regel)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 1 -n -E 'Hexagon-Schichten-Edges (aus|gegen)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-diff 5 -n -E 'Review-Prüfpflicht|Wanduhr-Verbot|Alias-Import' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline' ':!docs/plan/adr'
+diff 6 -n -E 'Review-Prüfpflicht|Wanduhr-Verbot|Alias-Import' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline' ':!docs/plan/adr'
 ```
 
   Außerhalb von `Accepted` ADRs stehen am Parent alle Treffer der ersten vier
@@ -309,6 +316,22 @@ Ein `;` am Zeilenende verdeckt den Import der nächsten Zeile nicht (Domain,
 widersprach dem ersten Text zu §Grenze Punkt 3. Der Slice hielt an, der Architect
 berichtigte den Text (`architect-verdict-acheck-grenze-punkt-3`), und die Arbeit
 lief ohne Move nach `open/` weiter (Vorgabe des Auftraggebers).
+
+**Fixrunde nach dem Review** (F-1, F-2). §Grenze Punkt 3 trägt die Schlussfassung
+des Architect. Die Fälle, die sie neu nennt, am selben Aufbau gefahren (Port und
+Use Case, wo nicht anders genannt):
+
+| Aussage | Eingebaut | Ergebnis |
+|---|---|---|
+| Text je Zeile | `time.` und in der nächsten Zeile `Now()`, `Since(a)`, `Until(a)` | `gesamt: 0 Befund(e)`, Exit 0 |
+| Muster nicht zusammenhängend | `time. Now()` | `gesamt: 0 Befund(e)`, Exit 0 |
+| ohne Kommentare | die Muster in `//`, in `/* */` über zwei Zeilen und am Zeilenende; ebenso `"time"` in der Domain | `gesamt: 0 Befund(e)`, Exit 0 |
+| Text enthält das Muster | `uptime.Now` ohne Import von `time` | `zz_probe.go:6: port-impurity: verbotenes Konstrukt: time.Now`, im Use Case `forbidden-construct`; Exit 1 |
+| Text enthält das Muster | Literal `"nutzt time.Now hier"` | `zz_probe.go:3:` mit denselben Regeln, Exit 1 |
+| Text enthält das Muster | Rohstring-Literal mit `"time"` im Text, Domain | `zz_probe.go:3: forbidden-construct: verbotenes Konstrukt: "time"`, Exit 1 |
+
+„Jede Schreibweise“ und „jeder Text“ sind aus diesen Fällen **hergeleitet**
+(übernommen aus dem Verdikt, §2).
 
 Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
