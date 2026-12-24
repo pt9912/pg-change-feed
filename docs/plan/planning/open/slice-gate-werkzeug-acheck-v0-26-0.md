@@ -22,7 +22,7 @@ und [`ADR-0068`](../../adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md
 
 **Berührte Spec-Stellen:** — (die Schichten-Constraints bleiben unverändert).
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Implementer-Agent im Auftrag).
 
 **Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-24.
 
