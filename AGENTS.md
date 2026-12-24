@@ -764,10 +764,17 @@ slice-harness-mutationsbild-und-verweigerte-aktion.
 (inkl. ADR-Links, Carveout-Verweise); der ausführliche Vertrag samt Schwellen
 steht in der verlinkten Datei unter `harness/sensors/` oder `harness/targets/`,
 keine Zweitliste hier. Diese
-Sektion trägt nur die Regel: **kein behauptetes Gate ohne Deckung dort.**
+Sektion trägt nur zwei Regeln. Die erste: **kein behauptetes Gate ohne Deckung dort.**
 Ein Target, das in `harness/README.md` §Sensors nicht als real im Makefile
 existierendes Ziel geführt wird, ist halluziniert — die häufigste Form von
 Harness-Lüge (Baseline-Regelwerk `modul-13-quality-gates.md`).
+
+Die zweite: **kein Grün, das mehr verspricht als der Vertrag.** Endet ein Target
+an einer bekannten Form grün, obwohl seine Regel verletzt ist, meldet das
+Werkzeug sie künftig, oder der Vertrag nennt sie als Grenze. Eine neue oder
+geänderte Zusage oder Grenze im Vertrag ist je an einem Fall gefahren, der sie
+zeigt; eine Suche nach konstruierten Formen verlangt das nicht. Permanent · seit
+slice-acheck-wanduhr-verbot (`BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open`).
 
 ## 5. Dokumentations-Regeln
 
