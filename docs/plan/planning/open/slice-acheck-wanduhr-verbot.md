@@ -22,7 +22,7 @@ dieses Slice, siehe Baseline-Regelwerk `modul-06-roadmap.md`
 **Berührte Spec-Stellen:** [`ARC-004`](../../../../spec/architecture.md) — nur
 gehalten.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Implementer-Agent im Auftrag).
 
 **Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-24.
 
