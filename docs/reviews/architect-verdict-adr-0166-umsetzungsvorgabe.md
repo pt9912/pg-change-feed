@@ -214,11 +214,12 @@ gRPC-Adapter.
    Cases; Importe zwischen Adaptern derselben Schicht (`http` und `grpc`, oder
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
-   Import von `internal/bootstrap`; ein Wanduhr-Aufruf über einen Alias von
-   `time` in Ports oder Use Cases; ein Import in Rohstring-Form oder hinter `;`
-   im Import-Block. Diese Fälle bleiben Review-Prüfpflicht. Umgekehrt meldet das
-   Wanduhr-Verbot in der Domain auch ein Zeichenketten-Literal `"time"` ohne
-   Import.
+   Import von `internal/bootstrap`; ein Import einer anderen Schicht in
+   Rohstring-Form oder hinter `;`; in der Domain ein Import von `time` in
+   Rohstring-Form; in Ports und Use Cases ein Wanduhr-Aufruf über einen Alias
+   oder Punkt-Import von `time`. Diese Fälle bleiben Review-Prüfpflicht.
+   Umgekehrt meldet das Wanduhr-Verbot auch Zeichenketten-Literale: `"time"` in
+   der Domain, `time.Now`, `time.Since` und `time.Until` in Ports und Use Cases.
 ```
 
 §Bindung nennt zusätzlich `ADR-0166` als Link; im Text des Vertrags werden beide
@@ -263,5 +264,9 @@ nicht anders genannt. Die Konfiguration war die Datei aus §3.
 | `time.Now()` in `port/outbound` | `forbidden-construct`, Exit 1; ohne die Zeile `outbound` Exit 0 |
 | `time.Now()` in `port/inbound`, `port/logport`, `usecase/capture`; Import von `time` in `domain/model` | je Exit 1 |
 | 36 Mutationen, Konfiguration mit und ohne Trennung (ohne: unveränderter Go-Baum) | jede vorher rote ist weiter rot |
+| Import eines Adapters der anderen Seite, hinter `;` oder als Rohstring, in `domain/model`, `port/outbound`, `usecase/capture`, `driving/http`, `driven/natsstream` | kein Befund; vor dem `;` je `wrong-direction`, Exit 1 (`natsstream` dort nicht gefahren) |
+| `time` in `domain/model`: hinter `;`, als Punkt-Import, als Literal `"time"` | je Exit 1; als Rohstring kein Befund |
+| `port/inbound`, `port/outbound`, `usecase/capture`: Aufruf über Alias oder Punkt-Import | kein Befund |
+| dieselben drei: Literal mit `time.Now`, `time.Since`, `time.Until` | je Exit 1 |
 
 `make gates` und `make coverage-gate` liefen für die Probe nicht.
