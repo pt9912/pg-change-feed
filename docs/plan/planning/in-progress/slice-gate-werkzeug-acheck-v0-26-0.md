@@ -69,7 +69,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Reichweite je Version (Liefer-Punkt 1), vor dem Pin-Commit.** Die Tabelle
+- [x] **Reichweite je Version (Liefer-Punkt 1), vor dem Pin-Commit.** Die Tabelle
       in §3 trägt für 0.23.3, 0.23.4, 0.24.0, 0.25.0 und 0.26.0 „keine
       Reichweiten-Änderung“ mit Beleg oder die Änderung mit ihrem Artefakt (ADR
       oder Verdikt des Architect). Beleg ist neben dem Changelog ein Vergleich
@@ -113,16 +113,50 @@ ghcr.io/pt9912/a-check  0.23.2 -> 0.26.0  sha256:dee4e097e106c1c2d2ab909ee8cec41
 ```
 
 **Versionen** (Changelog am Tag `v0.26.0` vom Planner gelesen; das Urteil je
-Zeile fällt im Liefer-Punkt 1). `.a-check.yml` setzt keinen der Schlüssel
-`constructs`, `resolution`, `shapes`, `coverage` (gemessen mit `grep`):
+Zeile fällt im Liefer-Punkt 1). `.a-check.yml` setzt auf oberster Ebene nur
+`version`, `languages`, `layers`, `edges`, `composition_root` und `markers`,
+die Schichten stehen als reine Glob-Listen; keiner der unten genannten Schlüssel
+ist gesetzt (Datei vom Implementer ganz gelesen). Das Urteil stützt sich je Zeile
+auf den Changelog-Abschnitt und auf `git diff <Vorgänger-Tag> <Tag>` im
+a-check-Repo über den Go-Quelltext ohne Tests, `go.mod`, `go.sum` und das
+`Dockerfile`; die Tags `v0.23.2` bis `v0.26.0` tragen lokal und auf dem Remote
+denselben Commit (`git ls-remote --tags`):
 
 | Version | Änderung laut Changelog | Urteil |
 |---|---|---|
-| 0.23.3 | Go-Toolchain | offen |
-| 0.23.4 | Wortlaut des Port-Scope-Hinweises | offen |
-| 0.24.0 | Schlüssel `acknowledge` (opt-in), Basis-Images | offen |
-| 0.25.0 | mehrere neue Regeln, alle opt-in; `forbidden_constructs` gilt an jeder Schicht | offen |
-| 0.26.0 | `target_by_file` (opt-in); Wortlaut von `construct-leak` bei Regex-`constructs`. Der Changelog führt beides am Tag unter *Unreleased*, einen Abschnitt 0.26.0 gibt es nicht | offen |
+| 0.23.3 | Go-Toolchain | keine Reichweiten-Änderung — der Diff ändert allein das `Dockerfile` (Go 1.27.2 → 1.27.3), keinen Quelltext |
+| 0.23.4 | Wortlaut des Port-Scope-Hinweises | keine Reichweiten-Änderung — `writePortScopeNotice` und `InertPortScopes` bekommen die Ursache; der Hinweis steht nur auf stderr und erscheint am Baum in keinem der beiden Stände |
+| 0.24.0 | Schlüssel `acknowledge` (opt-in), Basis-Images | keine Reichweiten-Änderung — `acknowledge` wird nur an einer Schicht in Objektform gelesen und wirkt nur auf den Hinweis; keine Regel liest es |
+| 0.25.0 | mehrere neue Regeln, alle opt-in; `forbidden_constructs` gilt an jeder Schicht | keine Reichweiten-Änderung — `CycleFindings`, `CoverageFindings`, `RootFindings`, `ImplementsFindings`, `BuildImports` und `layerListFindings` liefern ohne ihren Schlüssel nichts; `ruleFor` ändert nur den Weg der Build-Kanten; die Go-Extraktion ist unverändert. `--print-graph` meldet auf stderr zusätzlich Zyklen der konfigurierten Kanten; die Kanten dieses Repos bilden keinen |
+| 0.26.0 | `target_by_file` (opt-in); Wortlaut von `construct-leak` bei Regex-`constructs`. Der Changelog führt beides am Tag unter *Unreleased*, einen Abschnitt 0.26.0 gibt es nicht | keine Reichweiten-Änderung — `layerOfTarget` fällt ohne `target_by_file` auf `layerOfCand` zurück; der Text-Zusatz entsteht nur aus einem `constructs`-Eintrag |
+
+**Vergleich beider Stände** (v0.23.2 `2368f7b3…` gegen v0.26.0 `dee4e097…`,
+gemessen 2026-12-24 auf Kopien von `git archive 8e6d5af6` im Scratchpad, je Fall
+eine eingebaute Datei oder eine geänderte `.a-check.yml`; Aufruf wie in
+`a-check.mk`; stdout und stderr je Fall mit `cmp` verglichen). In jeder Zeile
+sind stdout, stderr und Exit beider Stände gleich:
+
+| Fall | Exit alt/neu | Befunde alt/neu | Regel oder Hinweis |
+|---|---|---|---|
+| unveränderter Baum | 0/0 | 0/0 | — |
+| `domain` → `ports` | 1/1 | 1/1 | `wrong-direction` |
+| `adapters/driving/http` → `adapters/driven/natsnotify` | 1/1 | 1/1 | `lateral-adapter` |
+| Datei ohne Schicht, ohne Import | 0/0 | 0/0 | Abdeckungs-Hinweis auf stderr |
+| Datei ohne Schicht → `domain` | 1/1 | 1/1 | `wrong-direction` und Abdeckungs-Hinweis |
+| Use Case → Adapter | 1/1 | 1/1 | `app-impurity` |
+| Port → Adapter | 1/1 | 1/1 | `port-impurity` |
+| `tooling` → `app` · `examples` → `domain` · `contract` → `domain` · `adapters` → `app` (vier Läufe) | je 1/1 | je 1/1 | `wrong-direction` |
+| `cmd` → Adapter | 0/0 | 0/0 | Ausnahme `composition_root` |
+| Importformen (Alias, Punkt, Rohstring, Block, Kommentar) in `domain` | 1/1 | 4/4 | `wrong-direction` |
+| `edges` auf `ports` → `domain` verkürzt | 1/1 | 416/416 | alle Importe des Baums über Schichtgrenzen |
+| dasselbe ohne `composition_root` | 1/1 | 639/639 | wie oben, dazu die Verdrahtung |
+| `ignore_symbols` mit einem Treffer | 0/0 | 0/0 | Import `domain` → `ports` ausgenommen |
+| unbekannter Schlüssel | 2/2 | 0/0 | Konfigurationsfehler |
+| `adapters/driving/http` → `adapters/driving/grpc` | 0/0 | 0/0 | von beiden Ständen nicht gemeldet |
+| Use Case → anderer Use Case | 0/0 | 0/0 | von beiden Ständen nicht gemeldet |
+
+`--print-graph` und `--print-mk` geben in beiden Ständen dieselben Bytes aus;
+`--print-config` (das Gerüst) nennt in v0.26.0 zusätzlich die neuen Schlüssel.
 
 - **Bricht das Gate oder zeigt der Vergleich eine Erweiterung:** der Pin bleibt
   auf 0.23.2; `.a-check.yml` wird nicht angepasst, um grün zu werden. Eine
