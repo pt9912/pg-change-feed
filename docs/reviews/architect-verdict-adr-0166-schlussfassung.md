@@ -250,3 +250,95 @@ Schicht einschließlich `internal/bootstrap`, `driving` → `outbound`, `driving
 | `internal/util` → `internal/application/helper`, → `internal/bootstrap` | — | je Exit 0 |
 | zwei Pakete direkt unter `internal/adapters` | — | `lateral-adapter` |
 | `internal/util`, `internal/application/helper` ↔ `internal/adapters/pgutil` | — | `wrong-direction`, beide Richtungen |
+
+## 5. Nachtrag zum Re-Review (N-1 bis N-3)
+
+**Stand:** `ffa226c0` ·
+[Re-Review](review-slice-driving-adapter-outbound-trennung-fixrunde.md). Wo dieser
+Nachtrag §2 oder §3 widerspricht, gilt der Nachtrag. Der Wortlaut geht an den
+Implementer.
+
+| Befund | Antwort |
+|---|---|
+| N-1 | Trifft zu, technisch geschlossen: Auffangschicht `application` mit eigener Zeile im Wanduhr-Verbot. Das Verbot auf `internal` zu legen, ginge auch, verböte die Wanduhr aber außerhalb von `internal/application`; `ADR-0165` verlangt das nicht |
+| N-2 | Trifft zu, und nicht nur für `ADR-0057`: Derselbe Satz steht in `ADR-0061`, `ADR-0130` und `ADR-0131`. `ADR-0167` löst ihn in allen vieren ab. Die Handler-Kommentare bleiben: Sie verweisen auf die Platzierung des Adapters, und die gilt weiter |
+| N-3 | Als Grenze im Vertrag genannt, ein Halbsatz |
+
+### `.a-check.yml`, drei Blöcke
+
+Kommentar und Schichten am Anfang von `layers`:
+
+```yaml
+  # `internal`, `application` und `adapters` fangen jeden Pfad auf, der keine
+  # eigene Schicht hat. Sie haben keine Kante: Ein neues Paket, das eine andere
+  # Schicht benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
+  # (ADR-0167).
+  internal: ["internal/**"]
+  application: ["internal/application/**"]
+  adapters: ["internal/adapters/**"]
+```
+
+Die letzten zwei Zeilen des Wanduhr-Kommentars:
+
+```yaml
+# `application`, `inbound` und `outbound` sind eigene Schichten und brauchen
+# deshalb je eine eigene Zeile.
+```
+
+Am Ende von `forbidden_constructs`, nach `app`:
+
+```yaml
+  application: ["time.Now", "time.Since", "time.Until"]
+```
+
+### `harness/sensors/a-check.md`, zwei Stellen
+
+§Vertrag, der Satz zur Wanduhr:
+
+```markdown
+Domain, Ports, Use Cases und jedes weitere Paket unter `internal/application/`
+lesen die Wanduhr nicht direkt
+(`forbidden-construct`, in der Schicht `ports` `port-impurity`;
+[`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
+```
+
+§Grenze Punkt 3: Der Teil „Importe zwischen Paketen unter `internal/`, die beide
+keine eigene Schicht haben und außerhalb von `internal/adapters/` liegen;“ wird
+ersetzt durch:
+
+```markdown
+   Importe zwischen Paketen ohne eigene Schicht, die beide unter
+   `internal/application/` liegen oder beide außerhalb von
+   `internal/application/` und `internal/adapters/`, etwa `internal/util` nach
+   `internal/bootstrap`; ein Import eines Pakets unter `cmd/` oder
+   `test/integration/`;
+```
+
+Der übrige Text von §Vertrag und §Grenze bleibt.
+
+### Messungen
+
+Pin und Aufruf wie in §4, Kopien von `ffa226c0`. Matrix: 1677 Dateien je
+Konfiguration, 39 Verzeichnisse × (38 andere, `pgx`, `net/http`, drei
+Wanduhr-Aufrufe).
+
+| Konfiguration | Dateien mit Befund | alt rot, hier grün |
+|---|---|---|
+| alt (`65ac11a0`) | 789 | — |
+| `ffa226c0` | 1066 | 0 |
+| neu | 1096 | **0**; auch gegenüber `ffa226c0` 0 |
+
+Neu rot gegenüber `ffa226c0` sind 30 Dateien: neun Wanduhr-Aufrufe in Paketen
+direkt unter `internal/application` und 21 Importe zwischen solchen Paketen und
+Paketen, die nur in `internal` liegen, einschließlich `internal/bootstrap` als Ziel.
+
+| Einzelprobe, neu | Ergebnis |
+|---|---|
+| Bestand | `gesamt: 0 Befund(e)`, Exit 0; ohne Hinweis |
+| `time.Now()` in `internal/application/helper` | 1 Befund, `forbidden-construct`, Exit 1; mit der Konfiguration aus `ffa226c0` Exit 0 |
+| dasselbe ohne die Zeile `application` im Wanduhr-Verbot | Exit 0 |
+| `time.Now()` in `internal/util`; 49 Zeilen mit Wanduhr-Aufruf in `internal/bootstrap` | Exit 0, kein Befund |
+| `internal/application/helper` → `internal/application/zweites` | Exit 0 |
+| `internal/application/helper` → `internal/util`, → `internal/bootstrap` | je `wrong-direction`, Exit 1 |
+| Import von `cmd/teil` oder `test/integration` aus jedem der übrigen Verzeichnisse | 76 Dateien, kein Befund |
+| die Proben aus §4 (`pgutil`, Alias, Kanten, Testeinträge) | gleiches Ergebnis wie dort; nur `internal/util` → `internal/application/helper` ist jetzt `wrong-direction` |

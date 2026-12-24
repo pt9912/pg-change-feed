@@ -66,11 +66,11 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0054 | Coverage-Gate und Benchmark-Infrastruktur (→ ADR-0071, teilweise) | Accepted | 2026-09-13 | [0054-coverage-gate-und-benchmark-infrastruktur.md](0054-coverage-gate-und-benchmark-infrastruktur.md) |
 | ADR-0055 | NATS-Change-Notification als Wecksignal (→ ADR-0056, teilweise) | Accepted | 2026-09-13 | [0055-nats-change-notification-wecksignal.md](0055-nats-change-notification-wecksignal.md) |
 | ADR-0056 | NATS-Wecksignal — tabellen-granulares Subjekt | Accepted | 2026-09-13 | [0056-nats-tabellen-granulares-subjekt.md](0056-nats-tabellen-granulares-subjekt.md) |
-| ADR-0057 | HTTP/JSON-API mit Token-Authn (Supersedes ADR-0020; → ADR-0130, teilw.) | Accepted | 2026-09-14 | [0057-http-grpc-api.md](0057-http-grpc-api.md) |
+| ADR-0057 | HTTP/JSON-API mit Token-Authn (Sup. ADR-0020; → 0130/0167, teilw.) | Accepted | 2026-09-14 | [0057-http-grpc-api.md](0057-http-grpc-api.md) |
 | ADR-0058 | Testansatz für fünf Lastenheft-Kennungen ohne Testbeleg (→ ADR-0063/0064) | Accepted | 2026-09-14 | [0058-testansatz-fuenf-luecken.md](0058-testansatz-fuenf-luecken.md) |
 | ADR-0059 | Spaltenauswahl — Mechanismus, Granularität und Wirkort (→ ADR-0065, teilweise) | Accepted | 2026-09-14 | [0059-spaltenauswahl-mechanismus.md](0059-spaltenauswahl-mechanismus.md) |
 | ADR-0060 | gRPC-Server-Streaming für Live-Change-Zustellung (→ ADR-0066/0133, teilw.) | Accepted | 2026-09-14 | [0060-grpc-streaming-mechanismus.md](0060-grpc-streaming-mechanismus.md) |
-| ADR-0061 | HTTP/SSE zusätzlich zu gRPC für Live-Change-Zustellung (→ ADR-0133, teilw.) | Accepted | 2026-09-14 | [0061-http-sse-zusaetzlich-zu-grpc.md](0061-http-sse-zusaetzlich-zu-grpc.md) |
+| ADR-0061 | HTTP/SSE zusätzlich zu gRPC für Live-Change-Zustellung (→ 0133/0167, teilw.) | Accepted | 2026-09-14 | [0061-http-sse-zusaetzlich-zu-grpc.md](0061-http-sse-zusaetzlich-zu-grpc.md) |
 | ADR-0062 | Lokaler commit-msg-Hook (Supersedes ADR-0045, teilweise) (→ ADR-0069) | Accepted | 2026-09-14 | [0062-lokaler-commit-msg-hook-ergaenzt-standing-gate.md](0062-lokaler-commit-msg-hook-ergaenzt-standing-gate.md) |
 | ADR-0063 | Testform-Korrektur „Entfernte Spalten“ (Supersedes ADR-0058, teilweise) | Accepted | 2026-09-14 | [0063-lh-fa-sch-003-testform-korrektur.md](0063-lh-fa-sch-003-testform-korrektur.md) |
 | ADR-0064 | `LH-QA-OPS-005`-Testansatz-Korrektur (Supersedes ADR-0058, teilweise) | Accepted | 2026-09-14 | [0064-lh-qa-ops-005-testansatz-korrektur.md](0064-lh-qa-ops-005-testansatz-korrektur.md) |
@@ -139,8 +139,8 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0127 | Antrags-Queue: `requested_at` ist der Aufrufzeitpunkt (ergänzt ADR-0050) | Accepted | 2026-09-26 | [0127-antrags-queue-requested-at-aufrufzeitpunkt.md](0127-antrags-queue-requested-at-aufrufzeitpunkt.md) |
 | ADR-0128 | Prozessstart: Frist des Vorlaufs, Strom im Stream-Lauf (schärft ADR-0112) | Accepted | 2026-09-27 | [0128-prozessstart-vorlauf-frist-und-beginn-des-replikationsstroms.md](0128-prozessstart-vorlauf-frist-und-beginn-des-replikationsstroms.md) |
 | ADR-0129 | Capture: Quellseite als Test an beiden PG-Pins (Supers. ADR-0121, teilw.) | Accepted | 2026-09-27 | [0129-capture-quellseite-keepalive-test-an-beiden-pins.md](0129-capture-quellseite-keepalive-test-an-beiden-pins.md) |
-| ADR-0130 | gRPC-Administration: neun RPCs, eigener Service (Supers. ADR-0057, teilw.) | Accepted | 2026-09-28 | [0130-grpc-verwaltungs-api-neun-rpcs.md](0130-grpc-verwaltungs-api-neun-rpcs.md) |
-| ADR-0131 | gRPC-`ReadChanges` — zehnter RPC im `Administration`-Service (ergänzt ADR-0130) | Accepted | 2026-09-28 | [0131-grpc-readchanges-zehnter-rpc.md](0131-grpc-readchanges-zehnter-rpc.md) |
+| ADR-0130 | gRPC-Administration: neun RPCs, eigener Service (Sup. 0057; → 0167, teilw.) | Accepted | 2026-09-28 | [0130-grpc-verwaltungs-api-neun-rpcs.md](0130-grpc-verwaltungs-api-neun-rpcs.md) |
+| ADR-0131 | gRPC-`ReadChanges` als zehnter RPC (ergänzt ADR-0130; → ADR-0167, teilw.) | Accepted | 2026-09-28 | [0131-grpc-readchanges-zehnter-rpc.md](0131-grpc-readchanges-zehnter-rpc.md) |
 | ADR-0132 | Diagnose über Inbound Port — HTTP und gRPC (Supers. ADR-0057, teilw.) | Accepted | 2026-09-28 | [0132-diagnose-ueber-inbound-port-http-grpc.md](0132-diagnose-ueber-inbound-port-http-grpc.md) |
 | ADR-0133 | Tabellen-granulare Filterung gRPC-Stream/SSE (Supers. ADR-0060/0061, teilw.) | Accepted | 2026-09-28 | [0133-tabellen-granulare-filterung-grpc-sse.md](0133-tabellen-granulare-filterung-grpc-sse.md) |
 | ADR-0134 | `sdk-public-doc-check` wird Gate in `make gates` | Accepted | 2026-09-29 | [0134-sdk-public-doc-check-gate-make-gates.md](0134-sdk-public-doc-check-gate-make-gates.md) |
@@ -176,7 +176,7 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0164 | Paket-Pin ohne Revision; Hebe-Anlass Server-Release (Supers. 0146 teilw.) | Accepted | 2026-12-24 | [0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md](0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md) |
 | ADR-0165 | Wanduhr-Verbot prüft a-check; `time` für Dauern (Supers. 0040/0041 teilw.) | Accepted | 2026-12-24 | [0165-wanduhr-verbot-maschinell-ueber-a-check.md](0165-wanduhr-verbot-maschinell-ueber-a-check.md) |
 | ADR-0166 | Driving Adapter ohne Outbound Ports außer Stream (Sup. 0041/0042, → 0167) | Accepted | 2026-12-24 | [0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md](0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md) |
-| ADR-0167 | a-check-Schichten ohne Lücke unter `internal/` (Supersedes 0166 teilw.) | Accepted | 2026-12-24 | [0167-a-check-schichten-ohne-luecke-unter-internal.md](0167-a-check-schichten-ohne-luecke-unter-internal.md) |
+| ADR-0167 | a-check-Schichten ohne Lücke unter `internal/` (Sup. 0057/0061/0130/0131/0166) | Accepted | 2026-12-24 | [0167-a-check-schichten-ohne-luecke-unter-internal.md](0167-a-check-schichten-ohne-luecke-unter-internal.md) |
 
 ## Konventionen
 
