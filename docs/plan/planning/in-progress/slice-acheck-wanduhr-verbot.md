@@ -72,17 +72,20 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Regel (Liefer-Punkt 1).** `.a-check.yml` trägt den Block aus §3.
+- [x] **Regel (Liefer-Punkt 1).** `.a-check.yml` trägt den Block aus §3.
       `make a-check` am Bestand Exit 0 mit `gesamt: 0 Befund(e)`; auf einer Kopie im
       Scratchpad wird je ein Verstoß in Domain, Ports und Use Case rot gesehen.
-- [ ] **Vertrag und Index (Liefer-Punkt 2).** `harness/sensors/a-check.md`
+      Beleg: §7, Tabelle „Gemeldet“.
+- [x] **Vertrag und Index (Liefer-Punkt 2).** `harness/sensors/a-check.md`
       (§Vertrag, §Grenze Punkt 3, §Bindung) und die Zeile `make a-check` in
-      `harness/README.md` §Sensors tragen die Texte aus §3.
+      `harness/README.md` §Sensors tragen die Texte aus §3. Beleg: Commit
+      `6a948cb0`, je Aussage ein Lauf in §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
-      [`AGENTS.md`](../../../../AGENTS.md) §3.9).
+- [x] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
+      [`AGENTS.md`](../../../../AGENTS.md) §3.9). Beleg: Lauf auf `6a948cb0` mit
+      diesem Plan im Arbeitsbaum, Exit 0; der Lauf am Plan-Commit steht im Bericht.
 - [ ] **Bedingung vor der Closure — Ausgang für**
       `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open` (3×): Der Architect weist
       ihn zu; die Vorlage steht in der `state.md` des Eintrags. Kein Liefer-Punkt
@@ -107,6 +110,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `.a-check.yml` | update | Block `forbidden_constructs` ([`ADR-0165`](../../adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md) Entscheidung 2) |
 | `harness/sensors/a-check.md` | update | §Vertrag, §Grenze Punkt 3, §Bindung |
 | `harness/README.md` §Sensors | update | Zeile `make a-check`: Vertrag und Bindung |
+| `AGENTS.md` §4, `state.md` zu `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open`, zwei Verdikte unter `docs/reviews/` | übernommen | Artefakte des Architect, per `cherry-pick` (`20f515ae`, `d5e8ef93`): Text zu §Grenze Punkt 3 und Ausgang des Register-Eintrags |
 | Testdateien | keine | der Beleg sind die drei Verstöße auf der Kopie |
 
 **Texte des Architect** (wörtlich aus dem Verdikt
@@ -136,17 +140,21 @@ direkt (`forbidden-construct`, in Ports `port-impurity`; `ADR-0165`).
 Dateien unter `composition_root` sind von diesen Regeln ausgenommen.
 ```
 
-   §Grenze Punkt 3 wird ersetzt durch:
+   §Grenze Punkt 3 wird ersetzt durch (Quelle dieses Textes ist das Verdikt
+   `architect-verdict-acheck-grenze-punkt-3` §1; es löst Punkt 3 des oben
+   genannten Verdikts ab):
 
 ```text
 3. **Import-Ebene und Text, nur Go** — nicht gemeldet werden: ein Import
    eines Treibers oder Frameworks (etwa `pgx`) in Domain, Ports oder Use
    Cases; Importe zwischen Adaptern derselben Seite; ein Driven Adapter, der
    einen Inbound Port importiert; ein Import von `internal/bootstrap`; ein
-   Wanduhr-Aufruf über einen Alias von `time` in Ports oder Use Cases; ein
-   Import in Rohstring-Form oder hinter `;` im Import-Block. Diese Fälle
-   bleiben Review-Prüfpflicht. Umgekehrt meldet das Wanduhr-Verbot in der
-   Domain auch ein Zeichenketten-Literal `"time"` ohne Import.
+   Import einer anderen Schicht in Rohstring-Form oder hinter `;`; in der
+   Domain ein Import von `time` in Rohstring-Form; in Ports und Use Cases ein
+   Wanduhr-Aufruf über einen Alias oder Punkt-Import von `time`. Diese Fälle
+   bleiben Review-Prüfpflicht. Umgekehrt meldet das Wanduhr-Verbot auch
+   Zeichenketten-Literale: `"time"` in der Domain, `time.Now`, `time.Since`
+   und `time.Until` in Ports und Use Cases.
 ```
 
    `ADR-0165` steht im Vertragstext und in §Bindung als Link.
@@ -172,11 +180,27 @@ f02e5083 5 -n -E 'core-impurity|tech-leak|construct-leak|lateral getrennt' -- . 
 f02e5083 6 -n -E 'forbidden[_-]construct' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 f02e5083 6 -n -E 'pfad(getrieben ausdr|ausdr)|`time`-(Import|Regel)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 f02e5083 2 -n -E 'Hexagon-Schichten-Edges (aus|gegen)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+f02e5083 3 -n -E 'Review-Prüfpflicht|Wanduhr-Verbot|Alias-Import' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline' ':!docs/plan/adr'
+diff 1 -n -E 'core-impurity|tech-leak|construct-leak|lateral getrennt' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 8 -n -E 'forbidden[_-]construct' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 4 -n -E 'pfad(getrieben ausdr|ausdr)|`time`-(Import|Regel)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E 'Hexagon-Schichten-Edges (aus|gegen)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 5 -n -E 'Review-Prüfpflicht|Wanduhr-Verbot|Alias-Import' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline' ':!docs/plan/adr'
 ```
 
-  Außerhalb von `Accepted` ADRs stehen alle Treffer in
-  `harness/sensors/a-check.md` und `harness/README.md`. Der Implementer ergänzt
-  die `diff`-Zeilen.
+  Außerhalb von `Accepted` ADRs stehen am Parent alle Treffer der ersten vier
+  Muster in `harness/sensors/a-check.md` und `harness/README.md`. Das fünfte
+  Muster lässt `docs/plan/adr` aus, weil das Wort dort in vielen fremden
+  Entscheidungen steht.
+
+  **Gefunden** (Stand `diff`): In den ersten vier Mustern bleiben neben
+  `Accepted` ADRs nur `.a-check.yml`, der Vertrag und dessen Überschrift, die laut
+  Plan bleibt. Das fünfte trifft diese Träger, die Index-Zeile und zwei fremde
+  Stellen: `harness/sensors/docs-check.md` (anderer Gegenstand) und
+  `spec/architecture.md` §2. Dort steht „solange dieses Gate nicht existiert, ist
+  sie Review-Prüfpflicht“ über die Abhängigkeitsregel; der Satz ist bedingt, und
+  dieser Slice bewegt ihn nicht. **Nicht gefunden:** ein weiterer Träger, der das
+  Wanduhr-Verbot als ungeprüft beschreibt.
 
 ## 4. Trigger
 
@@ -234,8 +258,59 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
-gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
+### Belege des Implementers
+
+**Aufbau.** a-check v0.26.0 (`dee4e097…`, der Pin aus `a-check.mk`) auf einer
+`git archive`-Kopie im Scratchpad. Deren `.a-check.yml` ist byte-gleich mit der
+aus Commit `6a948cb0` (`cmp`, Exit 0). Je Fall liegt eine Datei `zz_probe.go` im
+genannten Paket und wird danach entfernt. Aufruf:
+`docker run --rm --network none -v <Kopie>:/src:ro <Image> /src`, Exit-Code
+direkt gelesen. „Port“ ist `internal/application/port/outbound`, „Use Case“
+`internal/application/usecase/capture`, „Domain“ `internal/domain/model`.
+
+**Bestand.** `make a-check` am Commit `6a948cb0`: `gesamt: 0 Befund(e)`, Exit 0.
+
+**Gemeldet** (je Exit 1):
+
+| Eingebaut | Ort | Gedruckte Befundzeile (Pfad gekürzt auf `zz_probe.go`) |
+|---|---|---|
+| `import "time"`; `import t "time"` | Domain | je `zz_probe.go:3: forbidden-construct: verbotenes Konstrukt: "time"` |
+| `time.Now()`, `time.Since(a)`, `time.Until(a)` | Port, auch `port/inbound` | `zz_probe.go:5: port-impurity: verbotenes Konstrukt: time.Now`, `:6` `time.Since`, `:7` `time.Until` |
+| dieselben drei Aufrufe | Use Case | `zz_probe.go:5: forbidden-construct: verbotenes Konstrukt: time.Now`, `:6` `time.Since`, `:7` `time.Until` |
+| Literal `"time"` ohne Import | Domain | `zz_probe.go:3: forbidden-construct: verbotenes Konstrukt: "time"` |
+| Literale `"time.Now"`, `"time.Since"`, `"time.Until"` | Port | `zz_probe.go:3: port-impurity: verbotenes Konstrukt: time.Now`, `:4` `time.Since`, `:5` `time.Until` |
+| dieselben Literale | Use Case | wie im Port, Regel `forbidden-construct` |
+| `time` hinter `;`, im Block und einzeilig | Domain | `zz_probe.go:4:` bzw. `:3: forbidden-construct: verbotenes Konstrukt: "time"` |
+| Import des Outbound Ports | Domain | `zz_probe.go:3: wrong-direction: domain -> ports (…/port/outbound)` |
+| Import eines Adapters | Port | `zz_probe.go:3: port-impurity: Port importiert …/driven/systemclock` |
+| Import eines Adapters | Use Case | `zz_probe.go:3: app-impurity: Application importiert …/driven/systemclock` |
+| Import der anderen Adapter-Seite | `driving/http`, `driven/natsstream` | `zz_probe.go:3: lateral-adapter: Adapter importiert anderen Adapter …` |
+
+**Nicht gemeldet** (je `gesamt: 0 Befund(e)`, Exit 0):
+
+| Eingebaut | Ort |
+|---|---|
+| Import von `pgx` | Domain, Port, Use Case |
+| Import eines Adapters derselben Seite | `driving/http`, `driven/natsstream` |
+| Import von `port/inbound` | `driven/systemclock` |
+| Import von `internal/bootstrap` | Domain, Port, Use Case, `driving/http` |
+| Import einer anderen Schicht als Rohstring | Domain, Port, Use Case, `driving/http`, `driven/natsstream` |
+| Import einer anderen Schicht hinter `;` im Block | Domain, Port, Use Case, `driving/http`, `driven/natsstream` |
+| derselbe einzeilig | Domain, Port, Use Case |
+| Import von `time` als Rohstring | Domain |
+| `Now`, `Since`, `Until` über Alias und über Punkt-Import | Port, Use Case |
+| `5 * time.Minute` | Use Case |
+| Importe beider Adapter-Seiten und `time.Now()` (`composition_root`) | `internal/bootstrap`, `cmd`, `test/integration` |
+
+Ein `;` am Zeilenende verdeckt den Import der nächsten Zeile nicht (Domain,
+`wrong-direction`, Exit 1).
+
+**Anhalten und Fortsetzung.** Die Probe „`time` hinter `;` in der Domain“
+widersprach dem ersten Text zu §Grenze Punkt 3. Der Slice hielt an, der Architect
+berichtigte den Text (`architect-verdict-acheck-grenze-punkt-3`), und die Arbeit
+lief ohne Move nach `open/` weiter (Vorgabe des Auftraggebers).
+
+Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
 Risiken aus §6 · Drei Paarungen.
 
