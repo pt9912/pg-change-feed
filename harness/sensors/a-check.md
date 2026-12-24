@@ -15,7 +15,8 @@ von keiner importiert werden (`wrong-direction`; bei Paketen direkt unter
 `internal/adapters/` je nach Importeur auch `app-impurity`, `port-impurity` oder
 `lateral-adapter`;
 [`ADR-0167`](../../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)).
-Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
+Domain, Ports, Use Cases und jedes weitere Paket unter `internal/application/`
+lesen die Wanduhr nicht direkt
 (`forbidden-construct`, in der Schicht `ports` `port-impurity`;
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
 Dateien unter `composition_root` sind von diesen Regeln ausgenommen, darunter
@@ -39,9 +40,12 @@ vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
    Outbound Port, den ein anderes Paket unter `port/` als `inbound` (etwa
-   `apifault`) per Alias an einen Driving Adapter weiterreicht; Importe zwischen
-   Paketen unter `internal/`, die beide keine eigene Schicht haben und außerhalb
-   von `internal/adapters/` liegen; ein Import einer anderen Schicht in
+   `apifault`) per Alias an einen Driving Adapter weiterreicht;
+   Importe zwischen Paketen ohne eigene Schicht, die beide unter
+   `internal/application/` liegen oder beide außerhalb von
+   `internal/application/` und `internal/adapters/`, etwa `internal/util` nach
+   `internal/bootstrap`; ein Import eines Pakets unter `cmd/` oder
+   `test/integration/`; ein Import einer anderen Schicht in
    unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
    Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
    Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
