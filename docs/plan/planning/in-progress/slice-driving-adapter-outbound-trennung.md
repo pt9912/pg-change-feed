@@ -77,16 +77,16 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
       `port/outbound` importiert in einer Datei unter `driving/http` und in einer
       unter `driving/grpc` (`wrong-direction`), und `time.Now()` in `port/outbound`
       (`forbidden-construct`). Beleg: §7, Lauf 8 und Mutationen, an der
-      Konfiguration aus `d7bc6495`.
+      Konfiguration aus `66d02a8a`.
 - [x] **Vertrag und Index (Liefer-Punkt 3).** `harness/sensors/a-check.md` und
-      `harness/README.md` tragen die Texte aus §3. Beleg: Commits `512db5e1`
-      und `d7bc6495`; jede Aussage des Vertrags gefahren, §7.
+      `harness/README.md` tragen die Texte aus §3. Beleg: Commits `512db5e1`,
+      `d7bc6495` und `66d02a8a`; jede Aussage des Vertrags gefahren, §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
 - [x] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9). Der Suchlauf nach den bewegten
-      Eigenschaften steht in §3. Beleg: §7, Läufe 5 und 9.
+      Eigenschaften steht in §3. Beleg: §7, Läufe 5, 9 und 11.
 - [ ] **Bedingung vor der Closure — Ausgang für**
       `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot` (3×): Die Entscheidung liegt
       beim Nutzer, der Planner trägt sie ein; die Vorlage steht in der `state.md`
@@ -136,7 +136,7 @@ gemessen an einer Kopie von `fdd4266c`).
 
 **Texte des Architect** (wörtlich: 1 und 2 aus dem Verdikt
 `architect-verdict-adr-0166-umsetzungsvorgabe` §3, 3 bis 5 aus
-`architect-verdict-adr-0166-schlussfassung`; weicht etwas ab, gilt das Verdikt).
+`architect-verdict-adr-0166-schlussfassung` samt Nachtrag in §5; weicht etwas ab, gilt das Verdikt).
 
 1. `internal/application/port/outbound/log.go`, vollständig:
 
@@ -175,11 +175,12 @@ languages:
   go: ["**/*.go"]
 # Liegt eine Datei unter mehreren Globs, zählt der längste Pfad-Präfix.
 layers:
-  # `internal` und `adapters` fangen jeden Pfad auf, der keine eigene Schicht
-  # hat. Beide haben keine Kante: Ein neues Paket, das eine andere Schicht
-  # benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
+  # `internal`, `application` und `adapters` fangen jeden Pfad auf, der keine
+  # eigene Schicht hat. Sie haben keine Kante: Ein neues Paket, das eine andere
+  # Schicht benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
   # (ADR-0167).
   internal: ["internal/**"]
+  application: ["internal/application/**"]
   adapters: ["internal/adapters/**"]
   domain:   ["internal/domain/**"]
   # `ports` trägt jedes Paket unter `port/` außer den Inbound und Outbound
@@ -268,14 +269,15 @@ edges:
 # Wanduhr (`ADR-0165`): Ports und Use Cases lesen die Zeit über den
 # `ClockPort`, die Domain importiert `time` nicht. Die Muster sind Text: ein
 # Alias-Import (`import t "time"`) in Ports oder Use Cases bleibt ungemeldet.
-# `inbound` und `outbound` sind eigene Schichten und brauchen deshalb je eine
-# eigene Zeile.
+# `application`, `inbound` und `outbound` sind eigene Schichten und brauchen
+# deshalb je eine eigene Zeile.
 forbidden_constructs:
   domain: ['"time"']
   ports: ["time.Now", "time.Since", "time.Until"]
   inbound: ["time.Now", "time.Since", "time.Until"]
   outbound: ["time.Now", "time.Since", "time.Until"]
   app: ["time.Now", "time.Since", "time.Until"]
+  application: ["time.Now", "time.Since", "time.Until"]
 
 # Composition Root (`ADR-0026`): die Verdrahtung konkreter Adapter lebt in
 # `internal/bootstrap` und `cmd` — und in den Verdrahtungs-Tests, die
@@ -312,7 +314,8 @@ Inbound und Outbound Ports importieren einander nicht. Ein Paket unter
 von keiner importiert werden (`wrong-direction`; bei Paketen direkt unter
 `internal/adapters/` je nach Importeur auch `app-impurity`, `port-impurity` oder
 `lateral-adapter`; `ADR-0167`).
-Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
+Domain, Ports, Use Cases und jedes weitere Paket unter `internal/application/`
+lesen die Wanduhr nicht direkt
 (`forbidden-construct`, in der Schicht `ports` `port-impurity`; `ADR-0165`).
 Dateien unter `composition_root` sind von diesen Regeln ausgenommen, darunter
 vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
@@ -327,9 +330,12 @@ vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
    Outbound Port, den ein anderes Paket unter `port/` als `inbound` (etwa
-   `apifault`) per Alias an einen Driving Adapter weiterreicht; Importe zwischen
-   Paketen unter `internal/`, die beide keine eigene Schicht haben und außerhalb
-   von `internal/adapters/` liegen; ein Import einer anderen Schicht in
+   `apifault`) per Alias an einen Driving Adapter weiterreicht;
+   Importe zwischen Paketen ohne eigene Schicht, die beide unter
+   `internal/application/` liegen oder beide außerhalb von
+   `internal/application/` und `internal/adapters/`, etwa `internal/util` nach
+   `internal/bootstrap`; ein Import eines Pakets unter `cmd/` oder
+   `test/integration/`; ein Import einer anderen Schicht in
    unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
    Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
    Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
@@ -389,13 +395,15 @@ diff 12 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . '
 diff 18 -n -E 'application/port/logport"' -- internal
 65ac11a0 13 -n -E 'importiert ausschließlich' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 7 -n -E 'importiert ausschließlich' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+65ac11a0 1 -n -E 'Use Cases lesen die Wanduhr|Cases lesen die Wanduhr' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'Use Cases lesen die Wanduhr|Cases lesen die Wanduhr' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
   **Gefunden und nachgezogen:** `.a-check.yml`, `harness/sensors/a-check.md` und
   der Paket-Kommentar von `driving/http/server.go`, den die Muster des Verdikts
   nicht treffen; nach dem Review die sechs Kommentare mit „importiert
-  ausschließlich“ in den HTTP- und gRPC-Adaptern. **Rest, bleibt stehen:** im
-  ersten, zweiten, sechsten und letzten Muster nur `Accepted` ADRs, die
+  ausschließlich“ in den HTTP- und gRPC-Adaptern und der Satz zur Wanduhr im
+  Vertrag. **Rest, bleibt stehen:** im ersten, zweiten, sechsten und achten Muster nur `Accepted` ADRs, die
   Vertragszeilen in `harness/sensors/a-check.md` und der Glob der Auffangschicht
   `adapters` in `.a-check.yml`; die 112 Treffer
   sind Go-Code außerhalb von `driving`, der den Alias benutzt; die sieben Importe
@@ -474,8 +482,9 @@ Risiken aus §6 · Drei Paarungen.
 
 **Belege des Implementers** (2026-12-24, alle gemessen; Commits `5c4ede17`
 Go-Umbau, `512db5e1` Konfiguration, Vertrag, Index, und nach dem Review `d7bc6495`
-Schlussfassung von Konfiguration, Vertrag, Index und Kommentaren). Die DB-Tests
-aus Lauf 3 sind danach nicht wiederholt: `d7bc6495` ändert in Go nur Kommentare.
+Schlussfassung von Konfiguration, Vertrag, Index und Kommentaren sowie `66d02a8a`
+Wanduhr-Verbot in ganz `internal/application`). Die DB-Tests aus Lauf 3 sind danach
+nicht wiederholt: `d7bc6495` ändert in Go nur Kommentare, `66d02a8a` kein Go.
 
 | # | Befehl | Exit | Gedruckte Zeile |
 |---|---|---|---|
@@ -488,13 +497,15 @@ aus Lauf 3 sind danach nicht wiederholt: `d7bc6495` ändert in Go nur Kommentare
 | 7 | `make fmt-check`, `make kommentar-kennungen DIFF=65ac11a0`, ebenda | 0 / 0 | `fmt-check: 359 Go-Dateien geprüft, alle formatiert`; kein Kandidat |
 | 8 | `make a-check`, ebenda | 0 | `gesamt: 0 Befund(e)` |
 | 9 | `make gates` am Stand `d7bc6495` mit dieser Plan-Datei im Arbeitsbaum | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
+| 10 | `make a-check` am Inhalt von `66d02a8a` | 0 | `gesamt: 0 Befund(e)` |
+| 11 | `make gates` am Stand `66d02a8a` mit dieser Plan-Datei im Arbeitsbaum | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
 
 Coverage am Parent `65ac11a0` (`make coverage-gate` auf einem Klon, Exit 0): auch
 84.20%.
 
 **Mutationen** auf einer Kopie im Scratchpad: je eine zusätzliche Go-Datei
 `zz_probe.go`, a-check v0.26.0 (`dee4e097…`) direkt als Container aufgerufen, mit der
-Konfiguration aus `d7bc6495`. Die drei aus §2:
+Konfiguration aus `66d02a8a`. Die drei aus §2:
 
 | Mutation | Exit | Gedruckte Zeile (Importpfad gekürzt) |
 |---|---|---|
@@ -518,23 +529,29 @@ Konfiguration aus `d7bc6495`. Die drei aus §2:
   `app-impurity`, `port/logport` `port-impurity`, sonst `wrong-direction`);
   `internal/bootstrap` aus fünf Schichten; `pgutil` → Domain, `port/outbound`,
   Use Case und Driven Adapter; `util` → Domain; `pgutil` → zweites Paket unter
-  `internal/adapters/` (`lateral-adapter`); `util` und `internal/application/helper`
-  → `pgutil`; `pgutil` → `util` und → `internal/bootstrap`. Exit 0: `util` →
-  `internal/application/helper` und → `internal/bootstrap`.
+  `internal/adapters/` (`lateral-adapter`); `util` → `pgutil`
+  (`wrong-direction`); `internal/application/helper` → `pgutil` (`app-impurity`);
+  `pgutil` → `util` und → `internal/bootstrap`; `helper` → `util` und →
+  `internal/bootstrap`; `util` → `helper`. Exit 0: `util` → `internal/bootstrap`;
+  `helper` → zweites Paket direkt unter `internal/application/`.
 - **Vertragsfläche `gen/cdc/stream/v1`:** Exit 0 aus `driving/http`, `driving/grpc`,
   `receive` und `natsstream`; Exit 1 aus dem Use Case.
 - **Wanduhr, je Exit 1:** `time.Now()` in `port/logport` (`port-impurity`), in
   `port/inbound`, in `usecase/capture` und der Import von `time` in
-  `domain/model` (`forbidden-construct`); das Literal `"time.Now"` und
+  `domain/model` (`forbidden-construct`); `time.Now()`, `time.Since` und
+  `time.Until` in `internal/application/helper` (`forbidden-construct`), dagegen
+  `time.Now()` in `internal/util` Exit 0; das Literal `"time.Now"` und
   `uptime.Now()` in `port/inbound`, `port/outbound`, `usecase/capture`.
 - **`composition_root`:** ohne den Eintrag je einer der vier Testdateien 1 Befund,
   Exit 1; `internal/bootstrap` mit Adaptern beider Seiten Exit 0.
 - **Grenze, je Exit 0:** `pgx` in Domain, beiden Port-Paketen und Use Case; `http` →
   `grpc`; `natsstream` → `natsnotify` und → `port/inbound`; `ChangeStorePort` in
-  `receive`; `port/outbound` in `driving/http` als Rohstring und hinter `;`;
+  `receive`; ein Paket unter `cmd/` und `test/integration` aus Domain, Use Case,
+  `port/inbound`, `port/outbound`, `driving/http`, `natsstream`, `internal/util` und
+  `internal/application/helper`; `port/outbound` in `driving/http` als Rohstring und hinter `;`;
   `time` als Rohstring in der Domain; Alias, Punkt-Import, Umbruch nach `time.` und
   `time.Now()` im Kommentar in `port/inbound`, `port/outbound`, `usecase/capture`.
-- **Commit-Folge:** die Konfiguration aus `d7bc6495` am Go-Baum von `65ac11a0`
+- **Commit-Folge:** die Konfiguration aus `66d02a8a` am Go-Baum von `65ac11a0`
   meldet `gesamt: 14 Befund(e)`, wie §3 es nennt.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
