@@ -177,8 +177,10 @@ Replication Stream darf es (`wrong-direction`,
 [`ADR-0166`](../../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)).
 Inbound und Outbound Ports importieren einander nicht. Ein Paket unter
 `internal/` ohne eigene Schicht darf keine der übrigen Schichten importieren und
-von keiner importiert werden
-([`ADR-0167`](../../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)).
+von keiner importiert werden (`wrong-direction`; bei Paketen direkt unter
+`internal/adapters/` je nach Importeur auch `app-impurity`, `port-impurity` oder
+`lateral-adapter`;
+[`ADR-0167`](../../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)).
 Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
 (`forbidden-construct`, in der Schicht `ports` `port-impurity`;
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
@@ -197,13 +199,14 @@ Wanduhr-Verbot sucht“ bleibt der Text:
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
    Outbound Port, den ein anderes Paket unter `port/` als `inbound` (etwa
    `apifault`) per Alias an einen Driving Adapter weiterreicht; Importe zwischen
-   Paketen unter `internal/`, die beide keine eigene Schicht haben; ein Import
-   einer anderen Schicht in unüblicher Schreibweise, etwa als Rohstring oder
-   hinter `;`.
+   Paketen unter `internal/`, die beide keine eigene Schicht haben und außerhalb
+   von `internal/adapters/` liegen; ein Import einer anderen Schicht in
+   unüblicher Schreibweise, etwa als Rohstring oder hinter `;`.
 ```
 
-„Ein Import von `internal/bootstrap`“ entfällt aus der Liste, weil er jetzt
-gemeldet wird. Punkt 1 bleibt. In §Bindung und in der Zeile `make a-check` von
+„Ein Import von `internal/bootstrap`“ entfällt aus der Liste: Gemeldet wird er
+jetzt aus jeder anderen Schicht und aus Paketen unter `internal/adapters/`.
+Punkt 1 bleibt. In §Bindung und in der Zeile `make a-check` von
 `harness/README.md` kommt `ADR-0167` hinter `ADR-0166`.
 
 **Slice-Plan** (Planner): die dort zitierte Konfiguration und die Vertragstexte auf
@@ -244,3 +247,6 @@ Schicht einschließlich `internal/bootstrap`, `driving` → `outbound`, `driving
 | ohne die Schicht `adapters`: `internal/util` → `internal/adapters/pgutil` | — | Exit 0; mit ihr Exit 1 |
 | je einer der vier Testeinträge entfernt | — | je 1 Befund, Exit 1 |
 | ohne die Kante `driven` → `inbound` | — | 1 Befund, `administrationrequest_test.go` in `postgresstorage` |
+| `internal/util` → `internal/application/helper`, → `internal/bootstrap` | — | je Exit 0 |
+| zwei Pakete direkt unter `internal/adapters` | — | `lateral-adapter` |
+| `internal/util`, `internal/application/helper` ↔ `internal/adapters/pgutil` | — | `wrong-direction`, beide Richtungen |
