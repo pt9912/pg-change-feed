@@ -95,9 +95,9 @@ test-pin-stale-all: ## Tabellentest gegen tools/harness/pin-stale-all.sh (Stub-d
 	@bash tools/harness/run-pin-stale-all-tests.sh
 
 .PHONY: image-cve
-# TRIVY_IMAGE traegt aquasec/trivy v0.75.0 (Digest-Pin auf den Index-Digest
+# TRIVY_IMAGE traegt aquasec/trivy v0.77.0 (Digest-Pin auf den Index-Digest
 # von :latest, Modul 14).
-TRIVY_IMAGE ?= aquasec/trivy@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+TRIVY_IMAGE ?= aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 # GHCR-Pakete, die per GITHUB_TOKEN gepusht werden, entstehen unabhaengig
 # von der Sichtbarkeit des Repos privat (GitHub-Verhalten) — GHCR_USERNAME/
 # GHCR_PASSWORD (optional) authentifizieren ausschliesslich den
