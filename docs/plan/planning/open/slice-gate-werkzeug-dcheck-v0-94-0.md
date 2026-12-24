@@ -100,8 +100,9 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
       `make doc-trace` ist vor und nach beiden Commits byte-gleich;
       `make docs-check`, `make commit-traceability` und `make pin-stale-dcheck`
       enden mit Exit 0.
-- [ ] **ADR-Trigger beantwortet (Liefer-Punkt 3).** Die drei Fragen aus §3
-      haben ein Verdikt des Architect unter `docs/reviews/`.
+- [x] **ADR-Trigger beantwortet (Liefer-Punkt 3).** Die drei Fragen aus §3
+      haben ein Verdikt des Architect unter `docs/reviews/`:
+      `architect-verdict-dcheck-v0-94-0-adr-trigger`.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
@@ -197,6 +198,9 @@ kein Ziel etwas anderes meldet):
    Trigger (a) verlangt eine Erlaubnis für den Umzug nach `done/`. Gemessen:
    der Umzug eines MR-Eintrags bleibt auch mit `follow-renames: true`
    `core-drift-vcs`. Vorschlag: nicht eingetreten.
+
+Beantwortet im Architect-Verdikt `architect-verdict-dcheck-v0-94-0-adr-trigger`:
+keiner der Trigger ist eingetreten, beide Schlüssel bleiben ungesetzt.
 
 Ohne Treffer in `--print-config` und Changelog: `ADR-0163` Trigger (a) (kein
 neuer Schlüssel unter `matrix`), `ADR-0045` Trigger (a) (kein neuer Schlüssel
