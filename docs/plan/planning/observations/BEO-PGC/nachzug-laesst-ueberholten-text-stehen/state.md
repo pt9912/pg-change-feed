@@ -12,7 +12,12 @@ Begründung: die Belege sind dieselbe Fehlerklasse (ein Nachzug lässt eine
 eingeordnet; der Reviewer-Punkt ordnet sie einheitlich ein. Ein Sensor ist
 ausgeschlossen: ob zwei Aussagen einander widersprechen, ist eine Lese-Handlung.
 
-Zähler: 27× (Dateien unter `evidence/`; die siebenundzwanzigste,
+Zähler: 28× (Dateien unter `evidence/`; die achtundzwanzigste,
+`evidence/slice-pin-digests-aktualisieren-2026-12.md`, trägt Review F-1 (MEDIUM): der Nachzug des
+Ermittlungsdatums am Pin in `.github/workflows/e2e.yml` ließ dasselbe Datum im Kopfkommentar
+stehen, das Suchmuster trug ein Kontextwort vor dem Wert (Träger-Typ Workflow-Kommentar); in der
+Fixrunde behoben, Ausgang unverändert **verkörpert**;
+die siebenundzwanzigste,
 `evidence/slice-spec-festlegungen-doku-gates.md`, trägt Review F-8 (MEDIUM): der Nachzug auf
 `ADR-0163` hakte die Architect-ADR in §2 ab und gab ihr in §6 den Ausgang, ließ aber die Zeile in
 der Datei-Tabelle von §3 auf „offen“ stehen (Träger-Typ Slice-Plan); in der Fixrunde behoben,

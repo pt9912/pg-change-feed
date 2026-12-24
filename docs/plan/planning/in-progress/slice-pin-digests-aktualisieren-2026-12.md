@@ -121,15 +121,15 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
 - [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
-- [ ] Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples` am
+- [x] Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples` am
       gepushten Stand grün und mit Laufnummer in §7 gelesen
       ([`AGENTS.md`](../../../../AGENTS.md) §3.10).
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
@@ -179,8 +179,8 @@ aquasec/trivy           0.75.0    -> 0.77.0     sha256:6c905f47039ccead7e05e9c45
 | `postgres:17-alpine` | `make test-replication PG_TEST_IMAGE=<neuer Pin>`, die gedruckte Version ist 17.x; das `e2e`-Leg 17 trägt den Rest |
 | `nats:2-alpine` | `make test-notify`; `make test-integration` (NATS-Phasen) |
 | beide Demo-Kopien in `examples/compose.yaml` | `make example-demo-up`, am Ende `make example-demo-down` |
-| `dotnet/sdk`, `dotnet/runtime` | `make sdk-pack-csharp`, `make examples-csharp`, `make test-sdk-csharp-integration`; an der Demo-Umgebung `make example-run-csharp SURFACE=http` (erst der Start belegt die Runtime; ein Start steht für die fünf Stufen mit demselben Digest) |
-| `eclipse-temurin` JDK, JRE | `make sdk-pack-kotlin`, `make examples-kotlin`, `make test-sdk-kotlin-integration`, `make example-run-kotlin SURFACE=http` |
+| `dotnet/sdk`, `dotnet/runtime` | `make sdk-pack-csharp`, `make examples-csharp`, `make test-sdk-csharp-integration`; an der Demo-Umgebung `make example-run-csharp SURFACE=http ARGS="--source demo-source --publication pub_demo"` (erst der Start belegt die Runtime; ein Start steht für die fünf Stufen mit demselben Digest) |
+| `eclipse-temurin` JDK, JRE | `make sdk-pack-kotlin`, `make examples-kotlin`, `make test-sdk-kotlin-integration`, `make example-run-kotlin SURFACE=http ARGS="--source demo-source --publication pub_demo"` |
 | `python:3.14-slim` | `make sdk-pack-python`, `make test-sdk-python-integration` |
 | `aquasec/trivy` | `make image-cve` mit altem (`TRIVY_IMAGE=<alter Pin>`) und neuem Pin; ein Unterschied in den Funden wird in §7 genannt. Ein neuer Fund im veröffentlichten Image ist ein Befund über das Image, kein Grund, den Pin zu halten; Exit 0 ist hier nicht verlangt |
 | `protobuf-dev` | `make generated-sync`, Bau der Stufe `proto` ohne Cache-Treffer der `apk`-Zeile |
@@ -294,15 +294,19 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - **Ein neuer Patchstand ändert das Verhalten eines Laufs,** am ehesten
-  PostgreSQL oder NATS. Regel für den Bruch: §3. — **Ausgang:** offen bis
-  Closure.
+  PostgreSQL oder NATS. Regel für den Bruch: §3. — **Ausgang:** *entfallen* —
+  jeder Lauf aus §3 endet am gehobenen Pin mit Exit 0, die Post-Push-Läufe sind
+  grün (§7); kein Test und keine Schwelle ist angepasst.
 - **PostgreSQL 17 läuft lokal nur im Replication-Tier;** Compose-E2E an 17.12
-  trägt erst der Post-Push-Lauf. — **Ausgang:** offen bis Closure.
+  trägt erst der Post-Push-Lauf. — **Ausgang:** *entfallen* — das Leg
+  PostgreSQL 17 im `e2e`-Lauf 51525811434 ist grün.
 - **Ein Tag bewegt sich zwischen Messung und Push erneut.** Das hält den Slice
   nicht auf, wenn der gehobene Digest beim Commit gemessen war; ein roter P10
   ist der erwartete Zustand
   ([`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
-  Entscheidung 2). — **Ausgang:** offen bis Closure.
+  Entscheidung 2). — **Ausgang:** *entfallen* — `make pin-stale-all` druckte in
+  der Verifikation vor dem Push für alle neun `OK`; eine spätere Bewegung meldet
+  P10, sie ist kein Risiko dieses Slice.
 
 ## 7. Closure-Notiz
 
@@ -351,9 +355,9 @@ nannte vor jedem Commit dieselben. Am Image gelesen: NATS `v2.15.4`, .NET SDK
 | `make generated-sync` | 0 | vier Zeilen `geprueft: gen/…`; `git status` ohne Änderung unter `gen/` |
 | `make pin-stale-all` | 2 | `17 Referenzen — 15 OK, 2 DRIFT, 0 UNBESTIMMT`; Drift nur `d-migrate` und `a-check` |
 
-**Abweichungen:** Der in §3 genannte Aufruf `make example-run-* SURFACE=http`
-endet ohne `ARGS` mit Exit 2 (`--source und --publication sind Pflicht`); die
-Tabelle trägt die Form aus `examples/README.md`. Docker Hub antwortete zunächst
+**Abweichungen:** `make example-run-* SURFACE=http` endet ohne `ARGS` mit Exit 2
+(`--source und --publication sind Pflicht`); §3 und die Tabelle tragen die Form
+aus `examples/README.md`. Docker Hub antwortete zunächst
 mit `429 Too Many Requests`; erlaubt war eine Wiederholung je Abfrage. Darüber
 hinaus gingen nach dem ersten Fehler drei Abfragen für `nats:2-alpine` statt
 einer und zwei für `eclipse-temurin:21-jre`; für `postgres:17-alpine` folgten
@@ -372,9 +376,37 @@ mit fremder Last. Zwei Bauten liefen als direktes `docker build`, weil kein
   Vergleich der sechs pytest-Warnungen am alten Python-Digest; Exit 0,
   `252 passed, 6 warnings`, Image danach entfernt.
 
-Die Closure ergänzt: Was hat funktioniert · Was ging anders
-als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
-Risiken aus §6 · Drei Paarungen.
+**Post-Push-Läufe am Stand `44ab3ab8`** (gemessen mit `gh run view`; „Versuch 1“
+übernommen vom Auftraggeber): `ci` 51525811545, `examples` 51525811384 (C# und
+Kotlin) und `e2e` 51525811434 (PostgreSQL 17 und 18) enden mit `success`.
+
+- **Was hat funktioniert:** Ein Commit je Pin-Gruppe und ein vorhandener Lauf je
+  Pin: alle neun Hebungen tragen ohne Änderung an Test oder Schwelle. Der
+  Verifier hat gezeigt, dass eine vergessene Kopie im Suchlauf und ein falscher
+  Digest in P10 auffällt.
+- **Was ging anders als geplant:** Das Suchmuster des Plans für die
+  Stand-Angaben traf eine von zwei Datumsangaben in `.github/workflows/e2e.yml`
+  nicht (Review F-1). Der Aufruf der Beispiel-Clients stand in §3 ohne die
+  Pflicht-`ARGS` (Review F-5), berichtigt in §3.
+- **Steering-Loop-Eintrag:** benannte Lücke, nicht verkörpert: Ein Suchmuster für
+  eine Stand-Angabe trägt nur den Wert (`2026-10-03`, `3.14.8`), nicht das Wort
+  davor. „real ermittelt 2026-10-03“ fand die Nachbarzeile „ermittelt 2026-10-03“
+  nicht, und `make suchlauf-nachmessen` blieb grün: es misst die Zahl zum Muster,
+  nicht das Muster.
+- **Beobachtungs-Register (`../observations/`):**
+  - `BEO-PGC/nachzug-laesst-ueberholten-text-stehen/`: neuer Beleg
+    `evidence/slice-pin-digests-aktualisieren-2026-12.md` (Review F-1, MEDIUM) —
+    Zähler 28×, Ausgang unverändert *verkörpert*.
+  - Unter dem Deckel, ohne Datei (vor dem Merge gefunden, höchstens LOW,
+    Träger-Typ Slice-Plan): Review F-2 in
+    `BEO-PGC/zahl-in-traeger-driftet-gegen-die-messung` (30×), Review F-3 und F-5
+    in `BEO-PGC/dod-begruendung-unzutreffende-tatsachenbehauptung` (13×).
+  - Ohne Eintrag: Review F-4 (Bau am `make`-Ziel vorbei), F-6 (Auftragsgrenze
+    bei HTTP 429) und F-7 (Messung unter fremder Last) sind in „Abweichungen“
+    benannt.
+- **Folge-Slices:** `slice-gate-werkzeug-acheck-v0-26-0` und
+  `slice-pin-hebung-d-migrate-v1-18-1` für die zwei weiter driftenden Pins.
+- **Risiken aus §6:** drei Risiken, alle *entfallen*; Belege in §6.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
