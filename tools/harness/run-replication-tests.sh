@@ -46,7 +46,7 @@ mkdir -p "$DB_COVERAGE_DIR"
 COVER_PKGS="$(bash tools/harness/db-coverage.sh --coverpkg)"
 
 TOOLCHAIN_IMAGE=${TOOLCHAIN_IMAGE:-golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa}
-PG_TEST_IMAGE=${PG_TEST_IMAGE:-postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873}
+PG_TEST_IMAGE=${PG_TEST_IMAGE:-postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5}
 GO_MODCACHE_VOLUME=${GO_MODCACHE_VOLUME:-pg-change-feed-gomodcache}
 NETWORK=cdc-repl-test
 PG_CONTAINER=cdc-repl-test-pg

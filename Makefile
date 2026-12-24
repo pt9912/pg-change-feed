@@ -216,7 +216,7 @@ TOOLCHAIN_IMAGE ?= golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2
 # Produktions-Kompilierung (Dockerfile) bleibt CGO-frei — dieses Image trägt
 # ausschließlich den Testlauf.
 TOOLCHAIN_RACE_IMAGE ?= golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
-PG_TEST_IMAGE ?= postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+PG_TEST_IMAGE ?= postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 GO_MODCACHE_VOLUME ?= pg-change-feed-gomodcache
 
 mod-download: ## Go-Module in den Volume-Cache laden (braucht Netz, Vorbereitung für netzlose Test-Läufe)
