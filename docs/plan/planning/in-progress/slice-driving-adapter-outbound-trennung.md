@@ -65,24 +65,25 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Log-Paket mit Alias (Liefer-Punkt 1).** `LogPort` und `NoopLog` stehen in
+- [x] **Log-Paket mit Alias (Liefer-Punkt 1).** `LogPort` und `NoopLog` stehen in
       `port/logport`, `port/outbound` führt beide als Alias. Unter
       `internal/adapters/driving` importieren außer `mapper.go` und `receive.go` nur
       noch fünf Testdateien `port/outbound`: die vier aus `composition_root` und
-      `mapper_test.go`. `make test` Exit 0.
-- [ ] **Getrennte Schichten (Liefer-Punkt 2).** `make a-check` am Bestand: Exit 0,
+      `mapper_test.go`. `make test` Exit 0. Beleg: §7, Läufe 1 bis 3; Suchlauf §3.
+- [x] **Getrennte Schichten (Liefer-Punkt 2).** `make a-check` am Bestand: Exit 0,
       `gesamt: 0 Befund(e)`. Auf einer Kopie im Scratchpad rot gesehen:
       `port/outbound` importiert in einer Datei unter `driving/http` und in einer
       unter `driving/grpc` (`wrong-direction`), und `time.Now()` in `port/outbound`
-      (`forbidden-construct`).
-- [ ] **Vertrag und Index (Liefer-Punkt 3).** `harness/sensors/a-check.md` und
-      `harness/README.md` tragen die Texte aus §3.
+      (`forbidden-construct`). Beleg: §7, Lauf 4 und Mutationen.
+- [x] **Vertrag und Index (Liefer-Punkt 3).** `harness/sensors/a-check.md` und
+      `harness/README.md` tragen die Texte aus §3. Beleg: Commit `512db5e1`; jede
+      Aussage des Vertrags gefahren, §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
+- [x] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9). Der Suchlauf nach den bewegten
-      Eigenschaften steht in §3.
+      Eigenschaften steht in §3. Beleg: §7, Lauf 5.
 - [ ] **Bedingung vor der Closure — Ausgang für**
       `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot` (3×): Die Entscheidung liegt
       beim Nutzer, der Planner trägt sie ein; die Vorlage steht in der `state.md`
@@ -335,6 +336,38 @@ fdd4266c 22 -n -E 'application/port/outbound"' -- internal/adapters/driving
   `Accepted` ADRs. Der Implementer misst beim Start am neuen Parent nach und
   ergänzt die `diff`-Zeilen.
 
+  Nachmessung des Implementers am Parent `65ac11a0` und am Arbeitsbaum nach dem
+  Umbau; die letzten zwei Muster hat er ergänzt (der zitierte Glob und
+  „derselben Seite“ aus dem alten Vertrag; der neue Import):
+
+```suchlauf
+65ac11a0 5 -n -E 'from: adapters|`adapters` →' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E 'from: adapters|`adapters` →' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+65ac11a0 11 -n -E 'lateral-adapter|app-impurity|port-impurity' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 8 -n -E 'lateral-adapter|app-impurity|port-impurity' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+65ac11a0 178 -n -E 'outbound\.(LogPort|NoopLog)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 112 -n -E 'outbound\.(LogPort|NoopLog)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+65ac11a0 66 -n -E 'outbound\.(LogPort|NoopLog)' -- internal/adapters/driving
+diff 0 -n -E 'outbound\.(LogPort|NoopLog)' -- internal/adapters/driving
+65ac11a0 22 -n -E 'application/port/outbound"' -- internal/adapters/driving
+diff 7 -n -E 'application/port/outbound"' -- internal/adapters/driving
+65ac11a0 14 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 11 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+65ac11a0 0 -n -E 'application/port/logport"' -- internal
+diff 18 -n -E 'application/port/logport"' -- internal
+```
+
+  **Gefunden und nachgezogen:** `.a-check.yml`, `harness/sensors/a-check.md` und
+  der Paket-Kommentar von `driving/http/server.go`, den die Muster des Verdikts
+  nicht treffen. **Rest, bleibt stehen:** im ersten, zweiten und sechsten Muster
+  nur `Accepted` ADRs und die Vertragszeile mit `port-impurity`; die 112 Treffer
+  sind Go-Code außerhalb von `driving`, der den Alias benutzt; die sieben Importe
+  sind `mapper.go`, `receive.go`, `mapper_test.go` und die vier Tests aus
+  `composition_root`. **Nichts gefunden** im Suchraum ohne ADRs: ein Zählwort für
+  Schichten oder Gruppen außerhalb von `.a-check.yml`, eine Aussage über den
+  Outbound-Import der Driving Adapter außerhalb von Vertrag, Konfiguration und
+  `spec/architecture.md`.
+
 ## 4. Trigger
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
@@ -401,6 +434,58 @@ Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
 gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
 Risiken aus §6 · Drei Paarungen.
+
+**Belege des Implementers** (2026-12-24, alle gemessen; Commits `5c4ede17`
+Go-Umbau und `512db5e1` Konfiguration, Vertrag, Index):
+
+| # | Befehl | Exit | Gedruckte Zeile |
+|---|---|---|---|
+| 1 | `make test` am Stand `5c4ede17` | 0 | kein `FAIL`; `ok … internal/application/port/outbound`, `? … internal/application/port/logport [no test files]` |
+| 2 | `make fmt-check` | 0 | `fmt-check: 359 Go-Dateien geprüft, alle formatiert` |
+| 3 | `make test-replication`, danach `make test-store` (PostgreSQL 18.7), begonnen am Stand `5c4ede17` | 0 / 0 | beide: `db-coverage: OK — DB-Adapter-Coverage 82.70% erfuellt Schwelle 80%` |
+| 4 | `make a-check`, mit alter Konfiguration nach dem Go-Umbau und mit neuer Konfiguration | 0 / 0 | je `gesamt: 0 Befund(e)` |
+| 5 | `make gates` am Stand `512db5e1` mit dieser Plan-Datei im Arbeitsbaum | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
+
+Coverage am Parent `65ac11a0` (`make coverage-gate` auf einem Klon, Exit 0): auch
+84.20%.
+
+**Mutationen** auf einer Kopie im Scratchpad: je eine zusätzliche Go-Datei
+`zz_probe.go`, a-check v0.26.0 (`dee4e097…`) direkt als Container aufgerufen, mit der
+Konfiguration aus `512db5e1`. Die drei aus §2:
+
+| Mutation | Exit | Gedruckte Zeile (Importpfad gekürzt) |
+|---|---|---|
+| Import von `port/outbound` in `driving/http` | 1 | `internal/adapters/driving/http/zz_probe.go:3: wrong-direction: driving -> outbound (…/port/outbound)` |
+| Import von `port/outbound` in `driving/grpc` | 1 | `internal/adapters/driving/grpc/zz_probe.go:3: wrong-direction: driving -> outbound (…/port/outbound)` |
+| `time.Now()` in `port/outbound` | 1 | `internal/application/port/outbound/zz_probe.go:5: forbidden-construct: verbotenes Konstrukt: time.Now` |
+
+**Aussagen des Vertrags**, dieselbe Kopie; jede Erwartung traf ein:
+
+- **Richtung, je Exit 1 und `wrong-direction`:** Domain → Inbound und Outbound
+  Ports; `port/inbound` → Use Case; `port/outbound` → Use Case und Driven Adapter;
+  Use Case → Driving und Driven Adapter; `driving/http` → Use Case und Driven
+  Adapter; `replication/receive` → Driven Adapter; Driven Adapter → `driving/http`
+  und `replication/receive`. Grün: `port/outbound` in `receive` und `mapper`.
+- **Wanduhr, je Exit 1:** `time.Now()` in `port/inbound` und `port/logport`
+  (`port-impurity`), in `usecase/capture` und der Import von `time` in
+  `domain/model` (`forbidden-construct`); das Literal `"time.Now"` und
+  `uptime.Now()` in `port/inbound`, `port/outbound`, `usecase/capture`.
+- **`composition_root`:** ohne den Eintrag je einer der vier Testdateien 1 Befund,
+  Exit 1; `internal/bootstrap` mit Adaptern beider Seiten Exit 0.
+- **Grenze, je Exit 0:** `pgx` in Domain, beiden Port-Paketen und Use Case; `http` →
+  `grpc`; `natsstream` → `natsnotify` und → `port/inbound`; `ChangeStorePort` in
+  `receive`; `internal/bootstrap` aus Domain, `port/outbound`, Use Case, Driving und
+  Driven Adapter; `port/outbound` in `driving/http` als Rohstring und hinter `;`;
+  `time` als Rohstring in der Domain; Alias, Punkt-Import, Umbruch nach `time.` und
+  `time.Now()` im Kommentar in `port/inbound`, `port/outbound`, `usecase/capture`.
+- **Commit-Folge:** die neue Konfiguration am Go-Baum von `65ac11a0` meldet
+  `gesamt: 14 Befund(e)`, wie §3 es nennt.
+
+**Offen für das Review:** `make kommentar-kennungen DIFF=65ac11a0` nennt einen
+Kandidaten, den Kommentar über `composition_root` in `.a-check.yml`: Er trägt mit
+`ADR-0026` und `ADR-0166` zwei Kennungen
+([`AGENTS.md`](../../../../AGENTS.md) §3.7 erlaubt eine). Der Text ist der wörtliche
+aus dem Verdikt und bleibt deshalb unverändert.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
