@@ -1,7 +1,7 @@
 # Releasing: Release-Prozess für Maintainer
 
-Version: 1.15
-Stand: 2026-10-10
+Version: 1.16
+Stand: 2026-12-24
 
 ## 1. Zweck und Zielgruppe
 
@@ -56,7 +56,11 @@ Release-Workflow kontrolliert ab.
 ## 3. Einen Release auslösen
 
 Ein Release entsteht durch das Pushen eines Git-Tags der Form
-`v<SemVer>` (z. B. `v0.1.0`, `v1.2.0-rc.1`, `v2.0.0+build.5`):
+`v<SemVer>` (z. B. `v0.1.0`, `v1.2.0-rc.1`, `v2.0.0+build.5`).
+
+Vor dem Tag läuft `make image-stale`. Eine Zeile `DRIFT` wird vor dem Tag
+gehoben; ist das nicht möglich, nennt der Release-Commit den Grund.
+`MAJOR-DRIFT` ist kein Hindernis, `UNBESTIMMT` heißt wiederholen.
 
 ```bash
 git tag v0.1.0
@@ -416,3 +420,4 @@ nicht rückwirkend verändert oder gelöscht.
 | 1.13 | 2026-10-03 | Dokument von `docs/user/` nach `docs/maintainer/` verschoben (`ADR-0143`, `ADR-0051`): Zielgruppe in §1 auf Maintainer geschärft, Link auf `version.md` zeigt auf `../user/version.md`; Inhalt sonst unverändert |
 | 1.14 | 2026-10-03 | §5 Eintrag `upstream-drift.yml` an den Umfang gezogen: neben den neun benannten Achsen die zehnte `make pin-stale-all` über jede Digest-Pin-Referenz des Baums (`ADR-0146`, `ADR-0051`) |
 | 1.15 | 2026-10-10 | §4 neuer Abschnitt „Schutz von `main` gegen Pushes aus Workflows“: Repository-Ruleset `main-nur-admin` (Update, Löschen, Non-Fast-Forward auf `main`, Bypass nur Repository-Admin) und seine Grenze (`ADR-0051`) |
+| 1.16 | 2026-12-24 | §3 um den Lauf von `make image-stale` vor dem Tag ergänzt: `DRIFT` wird vor dem Tag gehoben oder im Release-Commit begründet, `MAJOR-DRIFT` ist kein Hindernis, `UNBESTIMMT` heißt wiederholen (`ADR-0164`) |

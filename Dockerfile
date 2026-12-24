@@ -41,7 +41,7 @@ RUN go mod download && go mod verify
 # (`tools/harness/generated-sync.sh`) und vergleicht in einem eigenen
 # Temp-Verzeichnis, ohne den Arbeitsbaum zu schreiben. ---
 FROM deps AS proto
-RUN apk add --no-cache protobuf-dev=31.1-r4 \
+RUN apk add --no-cache "protobuf-dev=~31.1" \
  && GOBIN=/usr/local/bin go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12 \
  && GOBIN=/usr/local/bin go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 
