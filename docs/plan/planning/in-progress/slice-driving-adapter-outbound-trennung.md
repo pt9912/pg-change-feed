@@ -15,6 +15,8 @@ dieses Slice, siehe Baseline-Regelwerk `modul-06-roadmap.md`
 
 **Bezug:** [`ADR-0166`](../../adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)
 (Folgepflicht: Entscheidung 3 bis 5),
+[`ADR-0167`](../../adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)
+(Schichten ohne Lücke unter `internal/`, Inbound und Outbound Ports getrennt),
 [`ADR-0165`](../../adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)
 (Wanduhr-Verbot in derselben Konfiguration),
 [`ADR-0041`](../../adr/0041-a-check-maschinenform-architekturpruefung.md),
@@ -74,16 +76,17 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
       `gesamt: 0 Befund(e)`. Auf einer Kopie im Scratchpad rot gesehen:
       `port/outbound` importiert in einer Datei unter `driving/http` und in einer
       unter `driving/grpc` (`wrong-direction`), und `time.Now()` in `port/outbound`
-      (`forbidden-construct`). Beleg: §7, Lauf 4 und Mutationen.
+      (`forbidden-construct`). Beleg: §7, Lauf 8 und Mutationen, an der
+      Konfiguration aus `d7bc6495`.
 - [x] **Vertrag und Index (Liefer-Punkt 3).** `harness/sensors/a-check.md` und
-      `harness/README.md` tragen die Texte aus §3. Beleg: Commit `512db5e1`; jede
-      Aussage des Vertrags gefahren, §7.
+      `harness/README.md` tragen die Texte aus §3. Beleg: Commits `512db5e1`
+      und `d7bc6495`; jede Aussage des Vertrags gefahren, §7.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
 - [x] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9). Der Suchlauf nach den bewegten
-      Eigenschaften steht in §3. Beleg: §7, Lauf 5.
+      Eigenschaften steht in §3. Beleg: §7, Läufe 5 und 9.
 - [ ] **Bedingung vor der Closure — Ausgang für**
       `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot` (3×): Die Entscheidung liegt
       beim Nutzer, der Planner trägt sie ein; die Vorlage steht in der `state.md`
@@ -113,7 +116,8 @@ Aussagen-Berührung steht hier gar nicht.
 | `internal/adapters/driving/replication/receive/receive.go` | update | Import `logport` zusätzlich; `outbound` bleibt für `SchemaStorePort` |
 | `internal/adapters/driving/replication/receive/seam_test.go` | update | Import `outbound` → `logport` |
 | `.a-check.yml` · `harness/sensors/a-check.md` · `harness/README.md` | update | Texte unten |
-| `internal/adapters/driving/http/server.go`, Paket-Kommentar | update (Nachzug des Implementers) | er zitierte den Glob `adapters: ["internal/adapters/**"]`, den die neue Konfiguration nicht mehr führt; im Commit der Konfiguration |
+| `internal/adapters/driving/http/server.go`, Paket-Kommentar | update (Nachzug des Implementers) | er zitierte den Glob `adapters: ["internal/adapters/**"]` als Schicht dieses Pakets; seine Schicht ist jetzt `driving` |
+| `internal/adapters/driving/grpc/administration.go`, `internal/adapters/driving/http/`: `consumer.go`, `registerconsumer.go`, `retention.go`, `server.go`, `verwaltung.go`, nur Kommentare | update (nach dem Review) | sie sagten, der Adapter importiere ausschließlich Inbound Ports; Texte aus der Schlussfassung |
 
 In allen Dateien unter `driving` wird `outbound.LogPort` zu `logport.LogPort` und
 `outbound.NoopLog` zu `logport.NoopLog`, auch in Kommentaren.
@@ -130,9 +134,9 @@ meldet am unveränderten Go-Baum `gesamt: 14 Befund(e)`, je einen in den zehn
 HTTP- und vier gRPC-Dateien der Tabelle, die den Import tauschen (vom Planner
 gemessen an einer Kopie von `fdd4266c`).
 
-**Texte des Architect** (wörtlich aus dem Verdikt
-`architect-verdict-adr-0166-umsetzungsvorgabe` §3; weicht etwas ab, gilt das
-Verdikt).
+**Texte des Architect** (wörtlich: 1 und 2 aus dem Verdikt
+`architect-verdict-adr-0166-umsetzungsvorgabe` §3, 3 bis 5 aus
+`architect-verdict-adr-0166-schlussfassung`; weicht etwas ab, gilt das Verdikt).
 
 1. `internal/application/port/outbound/log.go`, vollständig:
 
@@ -171,10 +175,17 @@ languages:
   go: ["**/*.go"]
 # Liegt eine Datei unter mehreren Globs, zählt der längste Pfad-Präfix.
 layers:
+  # `internal` und `adapters` fangen jeden Pfad auf, der keine eigene Schicht
+  # hat. Beide haben keine Kante: Ein neues Paket, das eine andere Schicht
+  # benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
+  # (ADR-0167).
+  internal: ["internal/**"]
+  adapters: ["internal/adapters/**"]
   domain:   ["internal/domain/**"]
-  # `ports` trägt jedes Paket unter `port/` außer den Outbound Ports: die
-  # Inbound Ports, `apiauth`, `apifault` und `logport`.
+  # `ports` trägt jedes Paket unter `port/` außer den Inbound und Outbound
+  # Ports: `apiauth`, `apifault` und `logport`.
   ports:    ["internal/application/port/**"]
+  inbound:  ["internal/application/port/inbound/**"]
   outbound: ["internal/application/port/outbound/**"]
   app:      ["internal/application/usecase/**"]
   # `stream` ist der Replication Stream, der einzige Driving Adapter mit einer
@@ -209,7 +220,7 @@ layers:
   # `contract` ist keine Komponente der Sicht (§2), sondern die Gate-Scope-
   # Gruppe der erzeugten Vertragsfläche unter `gen/**` (ADR-0076): der aus
   # den `.proto`-Quellen erzeugte Go-Code liegt an einem öffentlichen Pfad,
-  # damit `driving`, `tooling` und `examples` ihn referenzieren können, ohne
+  # damit die Adapter, `tooling` und `examples` ihn referenzieren können, ohne
   # einander zu referenzieren.
   contract: ["gen/**"]
 edges:
@@ -217,40 +228,52 @@ edges:
   # referenzieren die Domain; Adapter referenzieren Ports und Domain-Typen
   # (Mapper übersetzen) — nicht umgekehrt.
   - {from: ports,    to: domain}
+  - {from: inbound,  to: domain}
   - {from: outbound, to: domain}
-  # `apifault` klassifiziert Fehlerwerte der Outbound Ports; `outbound` führt
-  # `LogPort` und `NoopLog` als Alias auf `logport`.
+  # `apifault` klassifiziert Fehlerwerte der Inbound und Outbound Ports;
+  # `outbound` führt `LogPort` und `NoopLog` aus `logport` weiter. Zwischen
+  # `inbound` und `outbound` gibt es keine Kante.
+  - {from: ports,    to: inbound}
   - {from: ports,    to: outbound}
   - {from: outbound, to: ports}
   - {from: app,      to: domain}
   - {from: app,      to: ports}
+  - {from: app,      to: inbound}
   - {from: app,      to: outbound}
   # Die Kante `driving` → `outbound` gibt es nicht: Ein Driving Adapter spricht
   # über Inbound Ports. `stream` → `outbound` gilt für das ganze Paket, erlaubt
   # ist dort nur `SchemaStorePort` samt seinen Fehlerwerten (ADR-0166).
   - {from: driving,  to: ports}
+  - {from: driving,  to: inbound}
   - {from: driving,  to: domain}
   - {from: stream,   to: ports}
+  - {from: stream,   to: inbound}
   - {from: stream,   to: outbound}
   - {from: stream,   to: domain}
+  # `driven` → `inbound` braucht nur ein Test von `postgresstorage` für einen
+  # Fehlerwert; im übrigen Code ist der Import Review-Prüfpflicht.
   - {from: driven,   to: ports}
+  - {from: driven,   to: inbound}
   - {from: driven,   to: outbound}
   - {from: driven,   to: domain}
-  # Den erzeugten Protokoll-Stub benutzen der gRPC-Adapter, der Wegwerf-Client
-  # `tools/harness/grpcclient` und `examples/grpc-client`. `tooling` hat keine
-  # Kante auf eine Schicht unter `internal/**`; ein solcher Import bleibt
-  # `wrong-direction`.
+  # Die erzeugte Vertragsfläche steht den Adaptern, den Wegwerf-Clients und den
+  # Beispielen offen. `tooling` und `examples` haben keine Kante auf eine
+  # Schicht unter `internal/**`; ein solcher Import bleibt `wrong-direction`.
   - {from: driving,  to: contract}
+  - {from: stream,   to: contract}
+  - {from: driven,   to: contract}
   - {from: tooling,  to: contract}
   - {from: examples, to: contract}
 
 # Wanduhr (`ADR-0165`): Ports und Use Cases lesen die Zeit über den
 # `ClockPort`, die Domain importiert `time` nicht. Die Muster sind Text: ein
 # Alias-Import (`import t "time"`) in Ports oder Use Cases bleibt ungemeldet.
-# `outbound` ist eine eigene Schicht und braucht deshalb die eigene Zeile.
+# `inbound` und `outbound` sind eigene Schichten und brauchen deshalb je eine
+# eigene Zeile.
 forbidden_constructs:
   domain: ['"time"']
   ports: ["time.Now", "time.Since", "time.Until"]
+  inbound: ["time.Now", "time.Since", "time.Until"]
   outbound: ["time.Now", "time.Since", "time.Until"]
   app: ["time.Now", "time.Since", "time.Until"]
 
@@ -258,13 +281,13 @@ forbidden_constructs:
 # `internal/bootstrap` und `cmd` — und in den Verdrahtungs-Tests, die
 # denselben Aufbau als Test tragen (MVP-Integrationstest gegen die
 # Compose-Umgebung, `test/integration`).
-# Die vier Testdateien verdrahten nichts: Sie geben Fehlerwerte der Outbound
-# Ports in ihre Fakes und sind hier von allen Schichten-Regeln ausgenommen
-# (ADR-0166).
 composition_root:
   - "internal/bootstrap/**"
   - "cmd/**"
   - "test/integration/**"
+  # Die vier Testdateien verdrahten nichts: Sie geben Fehlerwerte der Outbound
+  # Ports in ihre Fakes und sind hier von allen Schichten-Regeln ausgenommen
+  # (ADR-0166).
   - "internal/adapters/driving/grpc/administration_test.go"
   - "internal/adapters/driving/http/diagnose_test.go"
   - "internal/adapters/driving/http/errorcode_test.go"
@@ -283,11 +306,16 @@ markers:
 ```text
 Abhängigkeiten zeigen nach innen, Driving und Driven Adapter importieren
 einander nicht, und Driving Adapter importieren keine Outbound Ports; allein der
-Replication Stream darf es (`wrong-direction`, `ADR-0166`). Domain, Ports und Use
-Cases lesen die Wanduhr nicht direkt (`forbidden-construct`, in der Schicht
-`ports` `port-impurity`; `ADR-0165`). Dateien unter `composition_root` sind von
-diesen Regeln ausgenommen, darunter vier einzeln genannte Tests der HTTP- und
-gRPC-Adapter.
+Replication Stream darf es (`wrong-direction`, `ADR-0166`).
+Inbound und Outbound Ports importieren einander nicht. Ein Paket unter
+`internal/` ohne eigene Schicht darf keine der übrigen Schichten importieren und
+von keiner importiert werden (`wrong-direction`; bei Paketen direkt unter
+`internal/adapters/` je nach Importeur auch `app-impurity`, `port-impurity` oder
+`lateral-adapter`; `ADR-0167`).
+Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
+(`forbidden-construct`, in der Schicht `ports` `port-impurity`; `ADR-0165`).
+Dateien unter `composition_root` sind von diesen Regeln ausgenommen, darunter
+vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
 ```
 
    §Grenze Punkt 3 wird ersetzt durch:
@@ -298,7 +326,10 @@ gRPC-Adapter.
    Cases; Importe zwischen Adaptern derselben Schicht (`http` und `grpc`, oder
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
-   Import von `internal/bootstrap`; ein Import einer anderen Schicht in
+   Outbound Port, den ein anderes Paket unter `port/` als `inbound` (etwa
+   `apifault`) per Alias an einen Driving Adapter weiterreicht; Importe zwischen
+   Paketen unter `internal/`, die beide keine eigene Schicht haben und außerhalb
+   von `internal/adapters/` liegen; ein Import einer anderen Schicht in
    unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
    Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
    Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
@@ -309,14 +340,15 @@ gRPC-Adapter.
    enthält, etwa ein Zeichenketten-Literal oder `uptime.Now`.
 ```
 
-   §Bindung nennt zusätzlich `ADR-0166` als Link; im Text des Vertrags werden beide
-   ADR-Kennungen verlinkt.
+   §Bindung nennt zusätzlich `ADR-0166` und `ADR-0167` als Links; im Text des
+   Vertrags werden die ADR-Kennungen verlinkt.
 
 5. `harness/README.md` §Sensors, Zeile `make a-check`: Der Vertrag bleibt, wie
    `slice-acheck-wanduhr-verbot` ihn setzt. Die Bindung nennt zusätzlich:
 
 ```text
 [`ADR-0166`](../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)
+[`ADR-0167`](../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)
 ```
 
 - **Suchlauf** ([`AGENTS.md`](../../../../AGENTS.md) §3.13), gemessen am Parent
@@ -344,7 +376,7 @@ fdd4266c 22 -n -E 'application/port/outbound"' -- internal/adapters/driving
 65ac11a0 5 -n -E 'from: adapters|`adapters` →' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 1 -n -E 'from: adapters|`adapters` →' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 65ac11a0 11 -n -E 'lateral-adapter|app-impurity|port-impurity' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-diff 8 -n -E 'lateral-adapter|app-impurity|port-impurity' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 10 -n -E 'lateral-adapter|app-impurity|port-impurity' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 65ac11a0 178 -n -E 'outbound\.(LogPort|NoopLog)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 112 -n -E 'outbound\.(LogPort|NoopLog)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 65ac11a0 66 -n -E 'outbound\.(LogPort|NoopLog)' -- internal/adapters/driving
@@ -352,21 +384,26 @@ diff 0 -n -E 'outbound\.(LogPort|NoopLog)' -- internal/adapters/driving
 65ac11a0 22 -n -E 'application/port/outbound"' -- internal/adapters/driving
 diff 7 -n -E 'application/port/outbound"' -- internal/adapters/driving
 65ac11a0 14 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-diff 11 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 12 -n -E 'adapters: +\["internal/adapters|Adaptern? derselben Seite' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 65ac11a0 0 -n -E 'application/port/logport"' -- internal
 diff 18 -n -E 'application/port/logport"' -- internal
+65ac11a0 13 -n -E 'importiert ausschließlich' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 7 -n -E 'importiert ausschließlich' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
   **Gefunden und nachgezogen:** `.a-check.yml`, `harness/sensors/a-check.md` und
   der Paket-Kommentar von `driving/http/server.go`, den die Muster des Verdikts
-  nicht treffen. **Rest, bleibt stehen:** im ersten, zweiten und sechsten Muster
-  nur `Accepted` ADRs und die Vertragszeile mit `port-impurity`; die 112 Treffer
+  nicht treffen; nach dem Review die sechs Kommentare mit „importiert
+  ausschließlich“ in den HTTP- und gRPC-Adaptern. **Rest, bleibt stehen:** im
+  ersten, zweiten, sechsten und letzten Muster nur `Accepted` ADRs, die
+  Vertragszeilen in `harness/sensors/a-check.md` und der Glob der Auffangschicht
+  `adapters` in `.a-check.yml`; die 112 Treffer
   sind Go-Code außerhalb von `driving`, der den Alias benutzt; die sieben Importe
   sind `mapper.go`, `receive.go`, `mapper_test.go` und die vier Tests aus
   `composition_root`. **Nichts gefunden** im Suchraum ohne ADRs: ein Zählwort für
   Schichten oder Gruppen außerhalb von `.a-check.yml`, eine Aussage über den
-  Outbound-Import der Driving Adapter außerhalb von Vertrag, Konfiguration und
-  `spec/architecture.md`.
+  Outbound-Import der Driving Adapter außerhalb von Vertrag, Konfiguration,
+  `spec/architecture.md` und den genannten Kommentaren.
 
 ## 4. Trigger
 
@@ -436,7 +473,9 @@ als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
 Risiken aus §6 · Drei Paarungen.
 
 **Belege des Implementers** (2026-12-24, alle gemessen; Commits `5c4ede17`
-Go-Umbau und `512db5e1` Konfiguration, Vertrag, Index):
+Go-Umbau, `512db5e1` Konfiguration, Vertrag, Index, und nach dem Review `d7bc6495`
+Schlussfassung von Konfiguration, Vertrag, Index und Kommentaren). Die DB-Tests
+aus Lauf 3 sind danach nicht wiederholt: `d7bc6495` ändert in Go nur Kommentare.
 
 | # | Befehl | Exit | Gedruckte Zeile |
 |---|---|---|---|
@@ -445,13 +484,17 @@ Go-Umbau und `512db5e1` Konfiguration, Vertrag, Index):
 | 3 | `make test-replication`, danach `make test-store` (PostgreSQL 18.7), begonnen am Stand `5c4ede17` | 0 / 0 | beide: `db-coverage: OK — DB-Adapter-Coverage 82.70% erfuellt Schwelle 80%` |
 | 4 | `make a-check`, mit alter Konfiguration nach dem Go-Umbau und mit neuer Konfiguration | 0 / 0 | je `gesamt: 0 Befund(e)` |
 | 5 | `make gates` am Stand `512db5e1` mit dieser Plan-Datei im Arbeitsbaum | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
+| 6 | `make test` am Inhalt von `d7bc6495` | 0 | kein `FAIL` |
+| 7 | `make fmt-check`, `make kommentar-kennungen DIFF=65ac11a0`, ebenda | 0 / 0 | `fmt-check: 359 Go-Dateien geprüft, alle formatiert`; kein Kandidat |
+| 8 | `make a-check`, ebenda | 0 | `gesamt: 0 Befund(e)` |
+| 9 | `make gates` am Stand `d7bc6495` mit dieser Plan-Datei im Arbeitsbaum | 0 | `coverage-gate: OK — Coverage 84.20% erfüllt Schwelle 80%` |
 
 Coverage am Parent `65ac11a0` (`make coverage-gate` auf einem Klon, Exit 0): auch
 84.20%.
 
 **Mutationen** auf einer Kopie im Scratchpad: je eine zusätzliche Go-Datei
 `zz_probe.go`, a-check v0.26.0 (`dee4e097…`) direkt als Container aufgerufen, mit der
-Konfiguration aus `512db5e1`. Die drei aus §2:
+Konfiguration aus `d7bc6495`. Die drei aus §2:
 
 | Mutation | Exit | Gedruckte Zeile (Importpfad gekürzt) |
 |---|---|---|
@@ -466,26 +509,33 @@ Konfiguration aus `512db5e1`. Die drei aus §2:
   Use Case → Driving und Driven Adapter; `driving/http` → Use Case und Driven
   Adapter; `replication/receive` → Driven Adapter; Driven Adapter → `driving/http`
   und `replication/receive`. Grün: `port/outbound` in `receive` und `mapper`.
-- **Wanduhr, je Exit 1:** `time.Now()` in `port/inbound` und `port/logport`
-  (`port-impurity`), in `usecase/capture` und der Import von `time` in
+- **Inbound und Outbound Ports:** jede der beiden Richtungen Exit 1; ein Alias auf
+  `SchemaStorePort` in `port/inbound` Exit 1, in `apifault`, `apiauth` und
+  `logport` Exit 0, auch bei Benutzung aus `driving/http`.
+- **Paket ohne eigene Schicht, je Exit 1:** `internal/util` aus Domain, den drei
+  Port-Schichten, Use Case, `driving/http` und `receive` (`wrong-direction`);
+  `internal/adapters/pgutil` aus denselben und aus `natsstream` (Use Case
+  `app-impurity`, `port/logport` `port-impurity`, sonst `wrong-direction`);
+  `internal/bootstrap` aus fünf Schichten; `pgutil` → Domain, `port/outbound`,
+  Use Case und Driven Adapter; `util` → Domain; `pgutil` → zweites Paket unter
+  `internal/adapters/` (`lateral-adapter`); `util` und `internal/application/helper`
+  → `pgutil`; `pgutil` → `util` und → `internal/bootstrap`. Exit 0: `util` →
+  `internal/application/helper` und → `internal/bootstrap`.
+- **Vertragsfläche `gen/cdc/stream/v1`:** Exit 0 aus `driving/http`, `driving/grpc`,
+  `receive` und `natsstream`; Exit 1 aus dem Use Case.
+- **Wanduhr, je Exit 1:** `time.Now()` in `port/logport` (`port-impurity`), in
+  `port/inbound`, in `usecase/capture` und der Import von `time` in
   `domain/model` (`forbidden-construct`); das Literal `"time.Now"` und
   `uptime.Now()` in `port/inbound`, `port/outbound`, `usecase/capture`.
 - **`composition_root`:** ohne den Eintrag je einer der vier Testdateien 1 Befund,
   Exit 1; `internal/bootstrap` mit Adaptern beider Seiten Exit 0.
 - **Grenze, je Exit 0:** `pgx` in Domain, beiden Port-Paketen und Use Case; `http` →
   `grpc`; `natsstream` → `natsnotify` und → `port/inbound`; `ChangeStorePort` in
-  `receive`; `internal/bootstrap` aus Domain, `port/outbound`, Use Case, Driving und
-  Driven Adapter; `port/outbound` in `driving/http` als Rohstring und hinter `;`;
+  `receive`; `port/outbound` in `driving/http` als Rohstring und hinter `;`;
   `time` als Rohstring in der Domain; Alias, Punkt-Import, Umbruch nach `time.` und
   `time.Now()` im Kommentar in `port/inbound`, `port/outbound`, `usecase/capture`.
-- **Commit-Folge:** die neue Konfiguration am Go-Baum von `65ac11a0` meldet
-  `gesamt: 14 Befund(e)`, wie §3 es nennt.
-
-**Offen für das Review:** `make kommentar-kennungen DIFF=65ac11a0` nennt einen
-Kandidaten, den Kommentar über `composition_root` in `.a-check.yml`: Er trägt mit
-`ADR-0026` und `ADR-0166` zwei Kennungen
-([`AGENTS.md`](../../../../AGENTS.md) §3.7 erlaubt eine). Der Text ist der wörtliche
-aus dem Verdikt und bleibt deshalb unverändert.
+- **Commit-Folge:** die Konfiguration aus `d7bc6495` am Go-Baum von `65ac11a0`
+  meldet `gesamt: 14 Befund(e)`, wie §3 es nennt.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
