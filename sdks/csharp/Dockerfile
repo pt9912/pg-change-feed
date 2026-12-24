@@ -22,9 +22,9 @@
 # inspect mcr.microsoft.com/dotnet/sdk:10.0 --format '{{.Manifest.Digest}}'`),
 # identisch mit dem in examples/csharp/Dockerfile gepinnten Wert:
 #   mcr.microsoft.com/dotnet/sdk:10.0
-#     -> sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+#     -> sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
 # Pin-Hebung ist ein bewusster Commit, keine stille Auflösung.
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 WORKDIR /src
 
 # Die zentrale Paket-Pinnung und die Projektdateien zuerst — sie ändern sich
