@@ -1,0 +1,330 @@
+# Slice pin-digests-aktualisieren-2026-12: Neun gedriftete Basis- und Dienst-Images auf den aktuellen Index-Digest heben
+
+**Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
+Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
+wechselt nur durch `git mv`, siehe
+Baseline-Regelwerk `modul-05-planning-harness.md` §Lifecycle als State Machine.
+Übernimmt ein anderer Slice den Gegenstand oder entfällt er, geht diese Datei
+aus `open/` oder `next/` nach `done/` — §7 nennt in der Zeile `Gegenstand:`
+Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
+(§Ein Slice, dessen Gegenstand ein anderer übernimmt).
+
+**Welle:** ohne Welle — es gibt keine Closure-Bedingung jenseits der DoD
+dieses Slice, siehe Baseline-Regelwerk `modul-06-roadmap.md`
+§Wann Arbeit eine Welle braucht (Modul 6).
+
+**Bezug:** [`LH-QA-POR-001`](../../../../spec/lastenheft.md),
+[`LH-QA-POR-003`](../../../../spec/lastenheft.md) (Scope),
+[`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md)
+(Index-Digest als Pin-Form, Sensor P10),
+[`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+(Paket-Pin ohne Revision, Hebe-Anlass Server-Release; Folgepflicht),
+[`ADR-0051`](../../adr/0051-cicd-pipeline-github-actions.md) Entscheidung 7
+(Digest-Hebung als bewusster Commit),
+[`ADR-0084`](../../adr/0084-sync-gate-fuer-generierte-artefakte.md)
+(`make generated-sync`),
+[`ADR-0129`](../../adr/0129-capture-quellseite-keepalive-test-an-beiden-pins.md)
+(Trigger „Wechsel eines Pins“ für PostgreSQL),
+[`ADR-0155`](../../adr/0155-per-001-zusatzlatenz-relativ-zur-festschreib-latenz.md)
+(Trigger „`pg_test_fsync` im Pin nicht verfügbar“).
+
+**Berührte Spec-Stellen:** — (gemessen: das Digest-Muster aus §3 trifft am
+Parent keine Datei unter `spec/`).
+
+**Verantwortlich:** —
+
+**Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-24.
+
+---
+
+## 1. Ziel und Abgrenzung
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Slice — Schnitt nach Lieferwert, nicht nach Schichten; jeder Slice
+ist einzeln lieferbar. **§1 nennt Ziel und Abgrenzung** (Out-of-Scope-Disziplin
+des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
+Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
+zusammen mit der Begründungs-Pflicht je Punkt.
+
+**Anlass (übernommen vom Auftraggeber, Lauf vom 2026-12-24 an `a081ed6f`):**
+`make pin-stale-all` druckt `17 Referenzen — 6 OK, 11 DRIFT, 0 UNBESTIMMT`.
+
+**Ziel:** Neun der elf gedrifteten Referenzen — PostgreSQL 17 und 18, NATS,
+.NET SDK und Runtime, Temurin JDK und JRE, Python, Trivy — stehen an jeder
+Fundstelle auf dem aktuellen Index-Digest ihres unveränderten Tags, die Läufe,
+die diese Images benutzen, sind an ihnen grün, und die Folgepflicht aus
+[`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+§Konsequenzen ist umgesetzt.
+
+**Schnitt:** Die übrigen zwei Referenzen sind eigene Slices. Bei den neun hier
+wechselt nur der Patchstand (Trivy: Minor, advisory); der Beleg ist je Pin ein
+vorhandener Lauf. a-check ist ein Gate-Werkzeug und braucht vor dem Pin-Commit
+die Reichweiten-Prüfung je Version, d-migrate springt über 20 Releases und
+braucht einen Vergleich seiner Erzeugnisse; beides ist je eine eigene
+Review-Sitzung. Die Folgepflicht aus
+[`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+steht hier, weil sie drei Textstellen umfasst, von keinem der beiden Werkzeuge
+abhängt und der `apk`-Pin sonst länger `make gates` brechen kann.
+
+**Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
+
+- **`d-migrate`** — Folge-Slice `slice-pin-hebung-d-migrate-v1-18-1`.
+- **`a-check`** — Folge-Slice `slice-gate-werkzeug-acheck-v0-26-0`.
+- **Ein Tag- oder Major-Wechsel** (`dotnet` 11, `temurin` 25, `postgres` 19) —
+  Änderung des Werkzeug-Stands, kein Digest-Commit
+  ([`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md)
+  Festlegung 6).
+- **Messangaben mit Versionsstand** („gemessen an PostgreSQL 18.6“ in
+  `docs/user/` und `harness/targets/`) — sie nennen den Stand ihrer Messung und
+  bleiben wahr.
+- **Jede Veröffentlichung** (Server `v*`, SDKs `sdk-*-v*`) — sie braucht eine
+  eigene Nutzerfreigabe; Versionsdateien bleiben unberührt.
+- **Ein Sensor für Paket-Pins** — verworfen in
+  [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+  Entscheidung 1.
+- **Alte Werte in `Accepted` ADRs, `docs/reviews/`, `done/` und
+  `observations/`** — Bestand, er nennt den Stand seiner Messung
+  ([`AGENTS.md`](../../../../AGENTS.md) §3.5).
+
+## 2. Definition of Done
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Slice — **≤ 3 Liefer-Punkte**; mehr heißt: der Slice ist zu groß und
+gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
+Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
+
+- [ ] **Hebung und Nachzug (Liefer-Punkt 1).** Alle Fundstellen der neun
+      Referenzen (§3) tragen den neuen Index-Digest, die Kommentare daneben
+      nennen den neuen Stand; der `diff`-Suchlauf findet keinen alten Digest,
+      und `make pin-stale-all` druckt für die neun `OK`. Weiter driften dürfen
+      nur `d-migrate` und `a-check`, das Ziel endet deshalb noch rot.
+- [ ] **Belege (Liefer-Punkt 2).** Jeder Lauf aus der Tabelle „Prüfumfang je
+      Pin“ (§3) endet am Stand der Hebung mit Exit 0; Befehl, Exit-Code und
+      gedruckte Zeile stehen in §7. Für die Bau-Ziele zählt ein Lauf nur mit
+      ausgeführter Test-Stufe, nicht mit einer Schicht aus dem Cache.
+- [ ] **Folgepflicht aus
+      [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+      (Liefer-Punkt 3).**
+      (a) `Dockerfile`, Stufe `proto`: `protobuf-dev=31.1-r4` wird zu
+      `"protobuf-dev=~31.1"` (mit Anführungszeichen); Beleg: `make
+      generated-sync` Exit 0 ohne Änderung unter `gen/`.
+      (b) `harness/sensors/generated-sync.md` §Sperren: der Satz, der
+      `protobuf-dev=31.1-r4` nennt, nennt `protobuf-dev=~31.1` (Version ohne
+      Revision).
+      (c) `docs/maintainer/releasing.md` §3, vor dem Tag-Befehl: „Vor dem Tag
+      läuft `make image-stale`. Eine Zeile `DRIFT` wird vor dem Tag gehoben; ist
+      das nicht möglich, nennt der Release-Commit den Grund. `MAJOR-DRIFT` ist
+      kein Hindernis, `UNBESTIMMT` heißt wiederholen.“ Dazu die Zeile in der
+      Änderungshistorie der Datei.
+
+Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
+
+- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+      [`AGENTS.md`](../../../../AGENTS.md) §3.9).
+- [ ] Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples` am
+      gepushten Stand grün und mit Laufnummer in §7 gelesen
+      ([`AGENTS.md`](../../../../AGENTS.md) §3.10).
+- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
+      Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
+- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
+
+## 3. Plan (vor Code)
+
+Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-bootstrap.md`
+§Was ist eine Sub-Area? — diese Liste liefert die **Pfad-Kandidaten** für §8,
+nicht die Antwort: Pfad-Berührung ist nicht hinreichend, und eine
+Aussagen-Berührung steht hier gar nicht.
+
+| Datei / Komponente | Änderungs-Art | Begründung |
+|---|---|---|
+| `.github/workflows/e2e.yml` | update | `postgres:17-alpine` und `postgres:18-alpine` je einmal; das Datum „real ermittelt 2026-10-03“ im Kommentar |
+| `Makefile` (`PG_TEST_IMAGE`), `compose.yaml`, `examples/compose.yaml`, `tools/bench-lib.sh`, `tools/harness/run-replication-tests.sh`, `tools/harness/run-schema-rollout-guard-test.sh`, `tools/harness/run-store-tests.sh` | update | `postgres:18-alpine`, sieben weitere Fundstellen |
+| `compose.yaml`, `examples/compose.yaml`, `tools/harness/run-notify-tests.sh` | update | `nats:2-alpine` |
+| `examples/csharp/Dockerfile`, `sdks/csharp/Dockerfile` | update | `dotnet/sdk:10.0`, je `FROM` und Kopfkommentar |
+| `examples/csharp/Dockerfile` | update | `dotnet/runtime:10.0`, fünf `FROM` und Kopfkommentar |
+| `examples/kotlin/Dockerfile`, `sdks/kotlin/Dockerfile` | update | `eclipse-temurin:21-jdk`, je `FROM` und Kopfkommentar |
+| `examples/kotlin/Dockerfile` | update | `eclipse-temurin:21-jre`, fünf `FROM` und Kopfkommentar |
+| `sdks/python/Dockerfile` | update | `python:3.14-slim`, `FROM` und Kopfkommentar samt „Python 3.14.8“ |
+| `Makefile` (`TRIVY_IMAGE`) | update | `aquasec/trivy`, Kommentar „v0.75.0“ |
+| `Dockerfile` (Stufe `proto`), `harness/sensors/generated-sync.md`, `docs/maintainer/releasing.md` | update | Liefer-Punkt 3, Wortlaut dort |
+| Testdateien | keine | kein Verhalten ändert sich; die bestehenden Tests sind der Beleg ([`LH-QA-POR-001`](../../../../spec/lastenheft.md), [`LH-QA-POR-003`](../../../../spec/lastenheft.md)) |
+
+**Werte** (Digests übernommen aus dem Lauf des Auftraggebers; Versionen vom
+Planner am 2026-12-24 an beiden Digests gelesen, `docker buildx imagetools
+inspect <image>@<digest> --format '{{json .Image}}'`; der alte Stand der Runtime
+und des JRE ist nicht gemessen). Der Implementer misst jeden Digest vor seinem
+Commit neu und nimmt bei Abweichung den gedruckten Wert:
+
+```text
+postgres:17-alpine      17.11     -> 17.12      sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+postgres:18-alpine      18.6      -> 18.7       sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+nats:2-alpine           2.15.0    -> 2.15.4     sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
+dotnet/sdk:10.0         10.0.401  -> 10.0.405   sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+dotnet/runtime:10.0               -> 10.0.16    sha256:3060a8127b75c80630db14cd7387cab7edab7dd8f51468baf37e03f7aceda7f8
+eclipse-temurin:21-jdk  21.0.12.1 -> 21.0.13.1  sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d
+eclipse-temurin:21-jre            -> 21.0.13.1  sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+python:3.14-slim        3.14.8    -> 3.14.11    sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+aquasec/trivy           0.75.0    -> 0.77.0     sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+```
+
+**Prüfumfang je Pin:**
+
+| Pin | Läufe |
+|---|---|
+| `postgres:18-alpine` | `make test-store`, danach `make test-replication` (trägt den Keepalive-Test aus [`ADR-0129`](../../adr/0129-capture-quellseite-keepalive-test-an-beiden-pins.md)); `make image`, `make test-integration`; `bash tools/harness/run-schema-rollout-guard-test.sh`; `bash tools/bench-source-impact.sh` (Kopie in `tools/bench-lib.sh` und `pg_test_fsync` im neuen Image) |
+| `postgres:17-alpine` | `make test-replication PG_TEST_IMAGE=<neuer Pin>`, die gedruckte Version ist 17.x; das `e2e`-Leg 17 trägt den Rest |
+| `nats:2-alpine` | `make test-notify`; `make test-integration` (NATS-Phasen) |
+| beide Demo-Kopien in `examples/compose.yaml` | `make example-demo-up`, am Ende `make example-demo-down` |
+| `dotnet/sdk`, `dotnet/runtime` | `make sdk-pack-csharp`, `make examples-csharp`, `make test-sdk-csharp-integration`; an der Demo-Umgebung `make example-run-csharp SURFACE=http` (erst der Start belegt die Runtime; ein Start steht für die fünf Stufen mit demselben Digest) |
+| `eclipse-temurin` JDK, JRE | `make sdk-pack-kotlin`, `make examples-kotlin`, `make test-sdk-kotlin-integration`, `make example-run-kotlin SURFACE=http` |
+| `python:3.14-slim` | `make sdk-pack-python`, `make test-sdk-python-integration` |
+| `aquasec/trivy` | `make image-cve` mit altem (`TRIVY_IMAGE=<alter Pin>`) und neuem Pin; ein Unterschied in den Funden wird in §7 genannt. Ein neuer Fund im veröffentlichten Image ist ein Befund über das Image, kein Grund, den Pin zu halten; Exit 0 ist hier nicht verlangt |
+| `protobuf-dev` | `make generated-sync`, Bau der Stufe `proto` ohne Cache-Treffer der `apk`-Zeile |
+
+Die Integrationsläufe teilen sich Compose-Umgebung und Ports: nacheinander.
+Bau-Ziele verschiedener Sprachen dürfen parallel laufen.
+
+- **Commits:** je Gruppe einer, damit eine Hebung einzeln zurückgenommen werden
+  kann: PostgreSQL (17 und 18) · NATS · .NET · Temurin · Python · Trivy. Die
+  Messages nennen
+  [`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md).
+  Liefer-Punkt 3 ist ein eigener Commit mit
+  [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md).
+- **Bricht ein Pin seinen Lauf:** seine Gruppe bleibt auf dem alten Digest, die
+  übrigen gehen weiter; kein Test und keine Schwelle wird angepasst. Der
+  Implementer meldet den Befund, der Planner legt für den zurückgehaltenen Pin
+  einen Slice an.
+- **Suchlauf** ([`AGENTS.md`](../../../../AGENTS.md) §3.13; bewegt werden die
+  neun Digests, die Versionsangaben daneben und die `protobuf-dev`-Revision).
+  Suchraum: ganzer Baum ohne `docs/reviews`, `done/`, `observations/` und
+  `.harness/baseline` (Records und vendored Baseline). Gemessen am Parent
+  `a081ed6f`:
+
+```suchlauf
+a081ed6f 35 -n -E 'b0f9560a2de0|77f585114c32|af6acf9a6b85|ac8f88a6494b|e70cdb7f80b0|b89586dc1778|3e3c176ffed1|cff19e621568|c3e521df8b2b' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 1 -n -E 'b0f9560a2de0' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 8 -n -E '77f585114c32' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 3 -n -E 'ac8f88a6494b' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 4 -n -E 'e70cdb7f80b0' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 6 -n -E 'b89586dc1778' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 4 -n -E '3e3c176ffed1' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 6 -n -E 'cff19e621568' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 2 -n -E 'c3e521df8b2b' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 1 -n -E 'af6acf9a6b85' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 3 -n -E 'trivy v0\.75|Python 3\.14\.[0-9]+|real ermittelt 2026-10-03' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 33 -n -E 'PostgreSQL 1[78]\.[0-9]+' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 2 -n -E 'protobuf-dev=31\.1-r4' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+```
+
+  Am Stand der Hebung ergänzt der Implementer die `diff`-Zeilen: Erwartung 0 für
+  jeden alten Digest und für `protobuf-dev=31.1-r4`, dieselben Anzahlen für die
+  neuen Digests, die PostgreSQL-Zeile ohne weggefallene Messangabe (§1).
+  Gefundenes und Nichtgefundenes stehen danach hier; `make suchlauf-nachmessen`
+  endet mit Exit 0.
+
+## 4. Trigger
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Trigger je Lifecycle-Übergang und WIP-Limit.
+
+**Start** (`next` → `in-progress`): `in-progress/` trägt keinen anderen Slice
+(WIP-Limit 1).
+
+**Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
+
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): mehr als eine Gruppe
+  verlangt eine Änderung über Digest und Kommentar hinaus.
+- `in-progress` → `open` (blockiert — Carveout?): die Registry liefert die
+  Images nicht (Abruflimit, Ausfall), oder ein Tag trägt eine andere Linie als
+  in §3 (Major-Wechsel). Ein Carveout entsteht nicht, weil kein Gate rot ist.
+
+## 5. Closure-Trigger
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Closure- und Lerneintrag-Regeln — zwei beobachtbare Kriterien **und** ein
+Lerneintrag; ohne ihn ist der Slice nur abgelegt.
+
+Die DoD aus §2 ist vollständig, `make gates` endet am Stand der Closure mit
+Exit 0, die Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples`
+am gepushten Stand der Hebung sind gelesen und grün, und §7 trägt einen
+Lerneintrag.
+
+## 6. Risiken und offene Punkte
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Offene Risiken werden bei Closure aufgelöst — **jedes** Risiko bekommt genau
+**einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
+dasteht.
+
+- **Ein neuer Patchstand ändert das Verhalten eines Laufs,** am ehesten
+  PostgreSQL oder NATS. Regel für den Bruch: §3. — **Ausgang:** offen bis
+  Closure.
+- **PostgreSQL 17 läuft lokal nur im Replication-Tier;** Compose-E2E an 17.12
+  trägt erst der Post-Push-Lauf. — **Ausgang:** offen bis Closure.
+- **Ein Tag bewegt sich zwischen Messung und Push erneut.** Das hält den Slice
+  nicht auf, wenn der gehobene Digest beim Commit gemessen war; ein roter P10
+  ist der erwartete Zustand
+  ([`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+  Entscheidung 2). — **Ausgang:** offen bis Closure.
+
+## 7. Closure-Notiz
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Das Beobachtungs-Register (vorhandene `BEO-<KUERZEL>/<slug>` **zitieren** statt neu
+formulieren — sonst zählt das Register zwei Namen getrennt) ·
+`grundlagen-traceability.md` §Herkunfts-Anker für Steering-Loop-Regeln (das
+Feld `liegt in` steht **nur**, wenn mit diesem Slice wirklich etwas verkörpert
+wurde; Feld und Zielort auf **einer** Zeile, Sektionsangabe innerhalb der
+Backticks). Ging der Gegenstand an einen anderen Slice oder entfiel er, trägt
+diese Sektion die Zeile `Gegenstand:` mit Kennung oder Grund und jedes Risiko
+aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
+(`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
+übernimmt).
+
+Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
+gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
+als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
+Risiken aus §6 · Drei Paarungen.
+
+## 8. Sub-Area-Prüfungen und Modus-Begründung
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Sub-Area-Modus-Begründung — dort die **zwei vorgelagerten
+Schritte** (sie stehen in jedem Slice-Plan, unabhängig von Modus und
+Slice-Typ) und die **vier Pflichtkriterien** (Konventionen-Dichte ·
+Phase-Reife · Evidenz-/Diskrepanz-Risiko · Reconciliation-Aufwand), vier und
+nicht mehr.
+
+**Der Abschnitt selbst entfällt nie.** Die zwei vorgelagerten Prüfungen laufen
+in **jedem** Slice-Plan — sie hängen weder am Modus noch am Slice-Typ. Bedingt
+ist allein der Modus-Begründungsblock am Ende; deshalb nennt der Titel beide
+Hälften.
+
+**Vorgelagert — Sub-Area-Wahl prüfen:** berührt ist allein die
+Default-Sub-Area `*` (`PGC`), die einzige, die
+[`harness/conventions.md`](../../../../harness/conventions.md) §Modus-Deklaration
+führt; eine feinere Teilung braucht der Slice nicht.
+
+**Vorgelagert — offene Beobachtungen sichten:** Register am Stand
+`a081ed6f` durchgegangen; Zähler ist die Zahl der Dateien unter `evidence/`:
+
+- [`BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar`](../observations/BEO-PGC/pin-ohne-inventar-eintrag-driftet-unsichtbar/observation.md)
+  — 3×, offen; den Ausgang weist der Lese-Schritt der nächsten Welle-Closure zu.
+  Die neun Pins hat P10 gemeldet, sie sind kein weiteres Auftreten.
+- [`BEO-PGC/nicht-blockierender-workflow-alarmmuedigkeit`](../observations/BEO-PGC/nicht-blockierender-workflow-alarmmuedigkeit/observation.md)
+  — 2×, offen; für `upstream-drift` gilt
+  [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
+  Entscheidung 2, für `e2e.yml` bleibt der Eintrag offen.
+- [`BEO-PGC/docker-cache-ueberspringt-tests-still`](../observations/BEO-PGC/docker-cache-ueberspringt-tests-still/observation.md)
+  — 2×, offen; deshalb verlangt §2 die ausgeführte Test-Stufe.
+- [`BEO-PGC/github-actions-unverifizierbar-lokal`](../observations/BEO-PGC/github-actions-unverifizierbar-lokal/observation.md)
+  — 9×, verkörpert in [`AGENTS.md`](../../../../AGENTS.md) §3.10.
+- [`BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot`](../observations/BEO-PGC/e2e-routing-abhilfe-phase-einmal-rot/observation.md)
+  — 2×, offen; ein roter `e2e`-Lauf wird erst nach Lesung der Phase einem Pin
+  zugeordnet.
+
+**Modus-Begründungsblock:** entfällt — alle berührten Sub-Areas GF.

@@ -1,0 +1,229 @@
+# Slice gate-werkzeug-acheck-v0-26-0: a-check von v0.23.2 auf v0.26.0 heben
+
+**Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
+Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
+wechselt nur durch `git mv`, siehe
+Baseline-Regelwerk `modul-05-planning-harness.md` §Lifecycle als State Machine.
+Übernimmt ein anderer Slice den Gegenstand oder entfällt er, geht diese Datei
+aus `open/` oder `next/` nach `done/` — §7 nennt in der Zeile `Gegenstand:`
+Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
+(§Ein Slice, dessen Gegenstand ein anderer übernimmt).
+
+**Welle:** ohne Welle — es gibt keine Closure-Bedingung jenseits der DoD
+dieses Slice, siehe Baseline-Regelwerk `modul-06-roadmap.md`
+§Wann Arbeit eine Welle braucht (Modul 6).
+
+**Bezug:** [`ADR-0041`](../../adr/0041-a-check-maschinenform-architekturpruefung.md)
+und [`ADR-0068`](../../adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md)
+(Reichweite von `make a-check`),
+[`ADR-0051`](../../adr/0051-cicd-pipeline-github-actions.md) Entscheidung 7,
+[`ADR-0146`](../../adr/0146-pin-inventar-quantifizierte-regel-alle-digest-pins.md)
+(Index-Digest als Pin-Form).
+
+**Berührte Spec-Stellen:** — (die Schichten-Constraints bleiben unverändert).
+
+**Verantwortlich:** —
+
+**Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-24.
+
+---
+
+## 1. Ziel und Abgrenzung
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Slice — Schnitt nach Lieferwert, nicht nach Schichten; jeder Slice
+ist einzeln lieferbar. **§1 nennt Ziel und Abgrenzung** (Out-of-Scope-Disziplin
+des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
+Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
+zusammen mit der Begründungs-Pflicht je Punkt.
+
+**Ausgangslage (vom Planner am 2026-12-24 gemessen, Baum `a081ed6f`):** Label
+`org.opencontainers.image.version` 0.23.2 am Pin, 0.26.0 an `:latest`. Beide
+Stände gegen den Baum: Exit 0, `gesamt: 0 Befund(e)`, Ausgabe gleich; `--print-mk`
+beider Stände gleich. Null Befunde belegen keine gleiche Reichweite
+([`harness/targets/pin-stale.md`](../../../../harness/targets/pin-stale.md)
+§Bump eines Gate-Werkzeugs).
+
+**Ziel:** `make a-check` läuft mit v0.26.0, und je übersprungener Version ist
+belegt, dass sich nicht ändert, was das Gate meldet oder durchlässt.
+
+**Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
+
+- **Neue Schlüssel in `.a-check.yml`** (`coverage: fail`, `cycles: fail`,
+  `allowed_imports`, `target_by_file` und weitere) — jeder erweitert die
+  Architekturregel und braucht eine ADR
+  ([`ADR-0068`](../../adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md)).
+- **Die Festlegung von `make a-check` im Pflichtenheft** —
+  `slice-spec-festlegungen-code-gates`; er misst am Digest, den `a-check.mk` bei
+  seinem Start trägt.
+- **Jede Veröffentlichung** (Server `v*`, SDKs `sdk-*-v*`) — sie braucht eine
+  eigene Nutzerfreigabe; Versionsdateien bleiben unberührt.
+- **Alte Werte in `Accepted` ADRs, `docs/reviews/`, `done/` und
+  `observations/`** — Bestand, er nennt den Stand seiner Messung
+  ([`AGENTS.md`](../../../../AGENTS.md) §3.5).
+
+## 2. Definition of Done
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Slice — **≤ 3 Liefer-Punkte**; mehr heißt: der Slice ist zu groß und
+gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
+Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
+
+- [ ] **Reichweite je Version (Liefer-Punkt 1), vor dem Pin-Commit.** Die Tabelle
+      in §3 trägt für 0.23.3, 0.23.4, 0.24.0, 0.25.0 und 0.26.0 „keine
+      Reichweiten-Änderung“ mit Beleg oder die Änderung mit ihrem Artefakt (ADR
+      oder Verdikt des Architect). Beleg ist neben dem Changelog ein Vergleich
+      beider Stände an einer Kopie des Baums im Scratchpad mit je einem
+      verbotenen Import für `wrong-direction` und `lateral-adapter` und einer
+      Datei ohne Schicht: gleiche Befundzeilen, gleicher Exit.
+- [ ] **Hebung (Liefer-Punkt 2).** `a-check.mk` trägt den neuen Index-Digest;
+      `make a-check`, `make a-check-graph` (Ausgabe alt gegen neu verglichen) und
+      `make pin-stale-acheck` enden mit Exit 0.
+
+Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
+
+- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+      [`AGENTS.md`](../../../../AGENTS.md) §3.9).
+- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
+      Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
+- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
+
+## 3. Plan (vor Code)
+
+Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-bootstrap.md`
+§Was ist eine Sub-Area? — diese Liste liefert die **Pfad-Kandidaten** für §8,
+nicht die Antwort: Pfad-Berührung ist nicht hinreichend, und eine
+Aussagen-Berührung steht hier gar nicht.
+
+| Datei / Komponente | Änderungs-Art | Begründung |
+|---|---|---|
+| `a-check.mk` (`A_CHECK_IMAGE`) | update | neuer Index-Digest, die eine Fundstelle |
+| `harness/sensors/a-check.md` | update, nur falls gemessen | nur wenn sich Ausgabe oder Ausgänge ändern |
+| Testdateien | keine | der Beleg ist der Vergleich aus Liefer-Punkt 1 |
+
+**Wert** (übernommen aus dem Lauf des Auftraggebers, gleich dem Digest der
+Release-Notiz v0.26.0; der Implementer misst neu):
+
+```text
+ghcr.io/pt9912/a-check  0.23.2 -> 0.26.0  sha256:dee4e097e106c1c2d2ab909ee8cec41e285b86a9a9ac19354d03b90b2cfa81db
+```
+
+**Versionen** (Changelog am Tag `v0.26.0` vom Planner gelesen; das Urteil je
+Zeile fällt im Liefer-Punkt 1). `.a-check.yml` setzt keinen der Schlüssel
+`constructs`, `resolution`, `shapes`, `coverage` (gemessen mit `grep`):
+
+| Version | Änderung laut Changelog | Urteil |
+|---|---|---|
+| 0.23.3 | Go-Toolchain | offen |
+| 0.23.4 | Wortlaut des Port-Scope-Hinweises | offen |
+| 0.24.0 | Schlüssel `acknowledge` (opt-in), Basis-Images | offen |
+| 0.25.0 | mehrere neue Regeln, alle opt-in; `forbidden_constructs` gilt an jeder Schicht | offen |
+| 0.26.0 | `target_by_file` (opt-in); Wortlaut von `construct-leak` bei Regex-`constructs`. Der Changelog führt beides am Tag unter *Unreleased*, einen Abschnitt 0.26.0 gibt es nicht | offen |
+
+- **Bricht das Gate oder zeigt der Vergleich eine Erweiterung:** der Pin bleibt
+  auf 0.23.2; `.a-check.yml` wird nicht angepasst, um grün zu werden. Eine
+  Erweiterung geht an den Architect, ein echter Architekturverstoß im Baum wird
+  ein eigener Slice.
+- **Suchlauf** ([`AGENTS.md`](../../../../AGENTS.md) §3.13), gemessen am Parent
+  `a081ed6f`:
+
+```suchlauf
+a081ed6f 1 -n -E '2368f7b3a84f' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 2 -n -E 'v0\.23\.2' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+```
+
+  Die zwei Versionsnennungen stehen in `slice-spec-festlegungen-code-gates` §6
+  und beschreiben einen vergangenen Bump; sie bleiben. Der Implementer ergänzt
+  die `diff`-Zeilen.
+
+## 4. Trigger
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Trigger je Lifecycle-Übergang und WIP-Limit.
+
+**Start** (`next` → `in-progress`): `in-progress/` trägt keinen Slice (WIP-Limit
+1). Von den beiden anderen Hebe-Slices hängt er nicht ab.
+
+**Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
+
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): die Hebung verlangt
+  Änderungen an Go-Quelltext oder `.a-check.yml`.
+- `in-progress` → `open` (blockiert — Carveout?): eine Reichweiten-Erweiterung
+  wartet auf das Verdikt des Architect. Kein Carveout, der alte Pin bleibt grün.
+
+## 5. Closure-Trigger
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Closure- und Lerneintrag-Regeln — zwei beobachtbare Kriterien **und** ein
+Lerneintrag; ohne ihn ist der Slice nur abgelegt.
+
+Die DoD aus §2 ist vollständig, `make gates` endet am Stand der Closure mit
+Exit 0, die Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples`
+am gepushten Stand der Hebung sind gelesen und grün, und §7 trägt einen
+Lerneintrag.
+
+## 6. Risiken und offene Punkte
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Offene Risiken werden bei Closure aufgelöst — **jedes** Risiko bekommt genau
+**einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
+dasteht.
+
+- **Eine nicht im Changelog genannte Änderung verschiebt die Reichweite.** Der
+  Vergleich deckt drei Befundklassen, nicht alle. — **Ausgang:** offen bis
+  Closure.
+
+## 7. Closure-Notiz
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Das Beobachtungs-Register (vorhandene `BEO-<KUERZEL>/<slug>` **zitieren** statt neu
+formulieren — sonst zählt das Register zwei Namen getrennt) ·
+`grundlagen-traceability.md` §Herkunfts-Anker für Steering-Loop-Regeln (das
+Feld `liegt in` steht **nur**, wenn mit diesem Slice wirklich etwas verkörpert
+wurde; Feld und Zielort auf **einer** Zeile, Sektionsangabe innerhalb der
+Backticks). Ging der Gegenstand an einen anderen Slice oder entfiel er, trägt
+diese Sektion die Zeile `Gegenstand:` mit Kennung oder Grund und jedes Risiko
+aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
+(`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
+übernimmt).
+
+Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
+gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
+als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
+Risiken aus §6 · Drei Paarungen.
+
+## 8. Sub-Area-Prüfungen und Modus-Begründung
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Sub-Area-Modus-Begründung — dort die **zwei vorgelagerten
+Schritte** (sie stehen in jedem Slice-Plan, unabhängig von Modus und
+Slice-Typ) und die **vier Pflichtkriterien** (Konventionen-Dichte ·
+Phase-Reife · Evidenz-/Diskrepanz-Risiko · Reconciliation-Aufwand), vier und
+nicht mehr.
+
+**Der Abschnitt selbst entfällt nie.** Die zwei vorgelagerten Prüfungen laufen
+in **jedem** Slice-Plan — sie hängen weder am Modus noch am Slice-Typ. Bedingt
+ist allein der Modus-Begründungsblock am Ende; deshalb nennt der Titel beide
+Hälften.
+
+**Vorgelagert — Sub-Area-Wahl prüfen:** berührt ist allein die
+Default-Sub-Area `*` (`PGC`), die einzige, die
+[`harness/conventions.md`](../../../../harness/conventions.md) §Modus-Deklaration
+führt; eine feinere Teilung braucht der Slice nicht.
+
+**Vorgelagert — offene Beobachtungen sichten:** Register am Stand
+`a081ed6f` durchgegangen; Zähler ist die Zahl der Dateien unter `evidence/`:
+
+- [`BEO-PGC/gate-scope-erweiterung-ohne-adr-traeger`](../observations/BEO-PGC/gate-scope-erweiterung-ohne-adr-traeger/observation.md)
+  — 3×, verkörpert in
+  [`harness/targets/pin-stale.md`](../../../../harness/targets/pin-stale.md);
+  Liefer-Punkt 1 folgt der Regel.
+- [`BEO-PGC/bump-messliste-unvollstaendig-gegen-zielliste`](../observations/BEO-PGC/bump-messliste-unvollstaendig-gegen-zielliste/observation.md)
+  — 1×, offen; die gemessenen Ziele sind aus `a-check.mk` abgeleitet (`a-check`,
+  `a-check-graph`).
+
+**Modus-Begründungsblock:** entfällt — alle berührten Sub-Areas GF.
