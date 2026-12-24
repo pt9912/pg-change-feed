@@ -28,10 +28,10 @@
 # Basis-Digest ist der Index-Digest des Tags über alle Plattformen
 # (`docker buildx imagetools inspect python:3.14-slim --format
 # '{{.Manifest.Digest}}'`):
-#   python:3.14-slim (Python 3.14.8, aktuelle Python-Version)
-#     -> sha256:c3e521df8b2b498a7a682e7e18676771cb80c6b75b8699af886b2d554ce40151
+#   python:3.14-slim (Python 3.14.11, aktuelle Python-Version)
+#     -> sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 # Pin-Hebung ist ein bewusster Commit, keine stille Auflösung.
-FROM python:3.14-slim@sha256:c3e521df8b2b498a7a682e7e18676771cb80c6b75b8699af886b2d554ce40151 AS build
+FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS build
 WORKDIR /src
 
 # pyproject.toml zuerst — es ändert sich seltener als der Quellcode und
