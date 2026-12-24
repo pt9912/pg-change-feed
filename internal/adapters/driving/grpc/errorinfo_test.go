@@ -10,7 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	streamv1 "github.com/pt9912/pg-change-feed/gen/cdc/stream/v1"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 )
 
@@ -35,7 +35,7 @@ func TestStatusErrorTraegtErrorInfoMitCodeUndDomaene(t *testing.T) {
 // verdrahteten Broadcaster endet mit `Internal` und dem Code der
 // Verdrahtungs-Vorbedingung.
 func TestStreamOhneBroadcasterTraegtDenCodeDerVerdrahtung(t *testing.T) {
-	service := &changeStreamService{log: outbound.NoopLog}
+	service := &changeStreamService{log: logport.NoopLog}
 	err := service.StreamChanges(&streamv1.StreamChangesRequest{}, nil)
 	if status.Code(err) != codes.Internal {
 		t.Fatalf("Status %v (Erwartung %v)", status.Code(err), codes.Internal)

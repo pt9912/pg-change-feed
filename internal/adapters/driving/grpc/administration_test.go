@@ -14,6 +14,7 @@ import (
 
 	administrationv1 "github.com/pt9912/pg-change-feed/gen/cdc/administration/v1"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
 	domainerrors "github.com/pt9912/pg-change-feed/internal/domain/errors"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
@@ -50,7 +51,7 @@ func TestAdministrationErrorBildetJedeFehlerklasseAufIhrenCodeAb(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			err := administrationError(context.Background(), outbound.NoopLog, "Test", tc.err)
+			err := administrationError(context.Background(), logport.NoopLog, "Test", tc.err)
 			if status.Code(err) != tc.want {
 				t.Fatalf("administrationError(%v) = %v (Erwartung: %v)", tc.err, status.Code(err), tc.want)
 			}
@@ -246,7 +247,7 @@ func TestRegisterConsumerRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 		Consumer:          model.Consumer{ID: "c-1", Name: "Verbraucher"},
 		AlreadyRegistered: true,
 	}}
-	svc := &administrationService{registerConsumer: fake, log: outbound.NoopLog}
+	svc := &administrationService{registerConsumer: fake, log: logport.NoopLog}
 
 	resp, err := svc.RegisterConsumer(context.Background(), &administrationv1.RegisterConsumerRequest{
 		ConsumerId: "c-1", Name: "Verbraucher",
@@ -267,7 +268,7 @@ func TestRegisterConsumerRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 // als `codes.InvalidArgument`, nicht als `codes.Internal`.
 func TestRegisterConsumerBildetFehlerAufInvalidArgumentAb(t *testing.T) {
 	fake := &fakeRegisterConsumer{err: domainerrors.ErrEmptyIdentifier}
-	svc := &administrationService{registerConsumer: fake, log: outbound.NoopLog}
+	svc := &administrationService{registerConsumer: fake, log: logport.NoopLog}
 	_, err := svc.RegisterConsumer(context.Background(), &administrationv1.RegisterConsumerRequest{})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.InvalidArgument)
@@ -278,7 +279,7 @@ func TestAcknowledgeConsumerRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 	fake := &fakeAcknowledgeConsumer{result: inbound.AcknowledgeConsumerResult{
 		Position: model.ConsumerPosition{ConsumerID: "c-1", Position: model.SourcePosition{SourceID: "src-1", Offset: 7}},
 	}}
-	svc := &administrationService{acknowledgeConsumer: fake, log: outbound.NoopLog}
+	svc := &administrationService{acknowledgeConsumer: fake, log: logport.NoopLog}
 
 	resp, err := svc.AcknowledgeConsumer(context.Background(), &administrationv1.AcknowledgeConsumerRequest{
 		ConsumerId: "c-1", SourceId: "src-1", Offset: 7,
@@ -296,7 +297,7 @@ func TestAcknowledgeConsumerRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 
 func TestAcknowledgeConsumerBildetFehlerAufInvalidArgumentAb(t *testing.T) {
 	fake := &fakeAcknowledgeConsumer{err: domainerrors.ErrPositionRegression}
-	svc := &administrationService{acknowledgeConsumer: fake, log: outbound.NoopLog}
+	svc := &administrationService{acknowledgeConsumer: fake, log: logport.NoopLog}
 	_, err := svc.AcknowledgeConsumer(context.Background(), &administrationv1.AcknowledgeConsumerRequest{})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.InvalidArgument)
@@ -311,7 +312,7 @@ func TestGetConsumerPositionRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 	fake := &fakeGetConsumerPosition{result: inbound.GetConsumerPositionResult{
 		Position: model.ConsumerPosition{ConsumerID: "c-1", Position: position},
 	}}
-	svc := &administrationService{getConsumerPosition: fake, log: outbound.NoopLog}
+	svc := &administrationService{getConsumerPosition: fake, log: logport.NoopLog}
 
 	resp, err := svc.GetConsumerPosition(context.Background(), &administrationv1.GetConsumerPositionRequest{ConsumerId: "c-1"})
 	if err != nil {
@@ -327,7 +328,7 @@ func TestGetConsumerPositionRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 
 func TestGetConsumerPositionBildetUnbekanntenFehlerAufInternalAb(t *testing.T) {
 	fake := &fakeGetConsumerPosition{err: stderrors.New("Speicher nicht erreichbar")}
-	svc := &administrationService{getConsumerPosition: fake, log: outbound.NoopLog}
+	svc := &administrationService{getConsumerPosition: fake, log: logport.NoopLog}
 	_, err := svc.GetConsumerPosition(context.Background(), &administrationv1.GetConsumerPositionRequest{ConsumerId: "c-1"})
 	if status.Code(err) != codes.Internal {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.Internal)
@@ -336,7 +337,7 @@ func TestGetConsumerPositionBildetUnbekanntenFehlerAufInternalAb(t *testing.T) {
 
 func TestRemoveConsumerRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 	fake := &fakeRemoveConsumer{result: inbound.RemoveConsumerResult{Removed: true}}
-	svc := &administrationService{removeConsumer: fake, log: outbound.NoopLog}
+	svc := &administrationService{removeConsumer: fake, log: logport.NoopLog}
 
 	resp, err := svc.RemoveConsumer(context.Background(), &administrationv1.RemoveConsumerRequest{ConsumerId: "c-1"})
 	if err != nil {
@@ -355,7 +356,7 @@ func TestEnableTableRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 		Table:          model.SourceTable{ID: "t-1", SourceID: "src-1", Schema: "public", Table: "orders"},
 		AlreadyEnabled: false,
 	}}
-	svc := &administrationService{enableTable: fake, log: outbound.NoopLog}
+	svc := &administrationService{enableTable: fake, log: logport.NoopLog}
 
 	resp, err := svc.EnableTable(context.Background(), &administrationv1.EnableTableRequest{
 		Source: "src-1", Schema: "public", Table: "orders",
@@ -377,7 +378,7 @@ func TestEnableTableRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 
 func TestEnableTableBildetSourceTableMissingAufNotFoundAb(t *testing.T) {
 	fake := &fakeEnableTable{err: inbound.ErrSourceTableMissing}
-	svc := &administrationService{enableTable: fake, log: outbound.NoopLog}
+	svc := &administrationService{enableTable: fake, log: logport.NoopLog}
 	_, err := svc.EnableTable(context.Background(), &administrationv1.EnableTableRequest{})
 	if status.Code(err) != codes.NotFound {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.NotFound)
@@ -386,7 +387,7 @@ func TestEnableTableBildetSourceTableMissingAufNotFoundAb(t *testing.T) {
 
 func TestDisableTableRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 	fake := &fakeDisableTable{result: inbound.DisableTableResult{Removed: true, Retained: false}}
-	svc := &administrationService{disableTable: fake, log: outbound.NoopLog}
+	svc := &administrationService{disableTable: fake, log: logport.NoopLog}
 
 	resp, err := svc.DisableTable(context.Background(), &administrationv1.DisableTableRequest{
 		Source: "src-1", Schema: "public", Table: "orders", Publication: "pub",
@@ -404,7 +405,7 @@ func TestDisableTableRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 
 func TestDisableTableBildetSourceTableMissingAufNotFoundAb(t *testing.T) {
 	fake := &fakeDisableTable{err: inbound.ErrSourceTableMissing}
-	svc := &administrationService{disableTable: fake, log: outbound.NoopLog}
+	svc := &administrationService{disableTable: fake, log: logport.NoopLog}
 	_, err := svc.DisableTable(context.Background(), &administrationv1.DisableTableRequest{})
 	if status.Code(err) != codes.NotFound {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.NotFound)
@@ -413,7 +414,7 @@ func TestDisableTableBildetSourceTableMissingAufNotFoundAb(t *testing.T) {
 
 func TestGetTableStatusRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 	fake := &fakeGetStatus{result: inbound.GetStatusResult{Enabled: true, Retained: false}}
-	svc := &administrationService{getStatus: fake, log: outbound.NoopLog}
+	svc := &administrationService{getStatus: fake, log: logport.NoopLog}
 
 	resp, err := svc.GetTableStatus(context.Background(), &administrationv1.GetTableStatusRequest{
 		Source: "src-1", Schema: "public", Table: "orders", Publication: "pub",
@@ -431,7 +432,7 @@ func TestGetTableStatusRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 
 func TestGetTableStatusBildetSourceTableMissingAufNotFoundAb(t *testing.T) {
 	fake := &fakeGetStatus{err: inbound.ErrSourceTableMissing}
-	svc := &administrationService{getStatus: fake, log: outbound.NoopLog}
+	svc := &administrationService{getStatus: fake, log: logport.NoopLog}
 	_, err := svc.GetTableStatus(context.Background(), &administrationv1.GetTableStatusRequest{})
 	if status.Code(err) != codes.NotFound {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.NotFound)
@@ -443,7 +444,7 @@ func TestListTablesRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 		Tables:   []model.SourceTable{{ID: "t-1", SourceID: "src-1", Schema: "public", Table: "orders"}},
 		Retained: []model.SourceTable{{ID: "t-2", SourceID: "src-1", Schema: "public", Table: "legacy"}},
 	}}
-	svc := &administrationService{listTables: fake, log: outbound.NoopLog}
+	svc := &administrationService{listTables: fake, log: logport.NoopLog}
 
 	resp, err := svc.ListTables(context.Background(), &administrationv1.ListTablesRequest{Source: "src-1", Publication: "pub"})
 	if err != nil {
@@ -463,7 +464,7 @@ func TestListTablesRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 // leere, gesetzte Liste, nie `nil`.
 func TestListTablesLeereMengenSindNieNil(t *testing.T) {
 	fake := &fakeListTables{result: inbound.ListTablesResult{}}
-	svc := &administrationService{listTables: fake, log: outbound.NoopLog}
+	svc := &administrationService{listTables: fake, log: logport.NoopLog}
 	resp, err := svc.ListTables(context.Background(), &administrationv1.ListTablesRequest{Source: "src-1", Publication: "pub"})
 	if err != nil {
 		t.Fatalf("ListTables: %v", err)
@@ -475,7 +476,7 @@ func TestListTablesLeereMengenSindNieNil(t *testing.T) {
 
 func TestRunRetentionRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 	fake := &fakeRunRetention{result: inbound.RunRetentionResult{Deleted: 5}}
-	svc := &administrationService{runRetention: fake, log: outbound.NoopLog}
+	svc := &administrationService{runRetention: fake, log: logport.NoopLog}
 
 	resp, err := svc.RunRetention(context.Background(), &administrationv1.RunRetentionRequest{Source: "src-1", MinAgeNanos: 1000})
 	if err != nil {
@@ -499,7 +500,7 @@ func TestRunRetentionRuftUseCaseMitUebersetzterCommandAuf(t *testing.T) {
 // `fake.gotCmd` bliebe dann nicht auf dem Nullwert, dieser Test färbt rot.
 func TestRunRetentionNegativeDauerEndetMitInvalidArgumentOhneUseCaseAufruf(t *testing.T) {
 	fake := &fakeRunRetention{}
-	svc := &administrationService{runRetention: fake, log: outbound.NoopLog}
+	svc := &administrationService{runRetention: fake, log: logport.NoopLog}
 	_, err := svc.RunRetention(context.Background(), &administrationv1.RunRetentionRequest{Source: "src-1", MinAgeNanos: -1})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.InvalidArgument)
@@ -534,7 +535,7 @@ func TestReadChangesRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 		Change:      change,
 		CommittedAt: model.NewTimePoint(committedAt.UnixNano()),
 	}}}}
-	svc := &administrationService{readChanges: fake, log: outbound.NoopLog}
+	svc := &administrationService{readChanges: fake, log: logport.NoopLog}
 
 	resp, err := svc.ReadChanges(context.Background(), &administrationv1.ReadChangesRequest{
 		Source: "src-1", Schema: "public", Table: "orders", From: 100, To: 500, Limit: 10, Target: "eu",
@@ -577,7 +578,7 @@ func TestReadChangesRuftUseCaseMitUebersetzterQueryAuf(t *testing.T) {
 // eine nicht gesetzte Grenze geprüft.
 func TestReadChangesOhneBereichTraegtKeineGrenze(t *testing.T) {
 	fake := &fakeReadChanges{}
-	svc := &administrationService{readChanges: fake, log: outbound.NoopLog}
+	svc := &administrationService{readChanges: fake, log: logport.NoopLog}
 	_, err := svc.ReadChanges(context.Background(), &administrationv1.ReadChangesRequest{Source: "src-1"})
 	if err != nil {
 		t.Fatalf("ReadChanges: %v", err)
@@ -600,7 +601,7 @@ func TestReadChangesOhneBereichTraegtKeineGrenze(t *testing.T) {
 func TestReadChangesTargetWirdUnveraendertUebergeben(t *testing.T) {
 	for _, target := range []string{"eu", "EU", strings.Repeat("a", 64), "eu\x00"} {
 		fake := &fakeReadChanges{}
-		svc := &administrationService{readChanges: fake, log: outbound.NoopLog}
+		svc := &administrationService{readChanges: fake, log: logport.NoopLog}
 		resp, err := svc.ReadChanges(context.Background(), &administrationv1.ReadChangesRequest{Source: "src-1", Target: target})
 		if err != nil {
 			t.Fatalf("target %q: ReadChanges: %v", target, err)
@@ -625,7 +626,7 @@ func TestReadChangesTargetWirdUnveraendertUebergeben(t *testing.T) {
 // bliebe dann `true`, dieser Test färbt rot.
 func TestReadChangesLeereQuelleMitPositionEndetMitInvalidArgumentOhneUseCaseAufruf(t *testing.T) {
 	fake := &fakeReadChanges{}
-	svc := &administrationService{readChanges: fake, log: outbound.NoopLog}
+	svc := &administrationService{readChanges: fake, log: logport.NoopLog}
 	_, err := svc.ReadChanges(context.Background(), &administrationv1.ReadChangesRequest{From: 5})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.InvalidArgument)
@@ -640,7 +641,7 @@ func TestReadChangesLeereQuelleMitPositionEndetMitInvalidArgumentOhneUseCaseAufr
 // leere, gesetzte Liste, nie `nil` (`LH-FA-REA-006` Boundary).
 func TestReadChangesLeereTrefferlisteBleibtGesetzteListe(t *testing.T) {
 	fake := &fakeReadChanges{result: inbound.ReadChangesResult{}}
-	svc := &administrationService{readChanges: fake, log: outbound.NoopLog}
+	svc := &administrationService{readChanges: fake, log: logport.NoopLog}
 	resp, err := svc.ReadChanges(context.Background(), &administrationv1.ReadChangesRequest{Source: "src-1"})
 	if err != nil {
 		t.Fatalf("ReadChanges: %v", err)
@@ -677,7 +678,7 @@ func TestDiagnoseRuftUseCaseMitDerQuelleAufUndUebersetztDenBericht(t *testing.T)
 			EstimatedRows: &estimated, WarnEstimatedSize: true, WarnDuration: false,
 		}},
 	}}
-	svc := &administrationService{diagnose: fake, log: outbound.NoopLog}
+	svc := &administrationService{diagnose: fake, log: logport.NoopLog}
 
 	resp, err := svc.Diagnose(context.Background(), &administrationv1.DiagnoseRequest{Source: "src-1"})
 	if err != nil {
@@ -723,7 +724,7 @@ func TestDiagnoseUebersetztAbwesenheitenAlsUnbekanntFlags(t *testing.T) {
 		ConsumerLags: []inbound.ConsumerLag{{ConsumerID: "c-1", Lag: nil}},
 		Backfill:     []inbound.BackfillTableStatus{{Schema: "public", Table: "orders", EstimatedRows: nil}},
 	}}
-	svc := &administrationService{diagnose: fake, log: outbound.NoopLog}
+	svc := &administrationService{diagnose: fake, log: logport.NoopLog}
 
 	resp, err := svc.Diagnose(context.Background(), &administrationv1.DiagnoseRequest{Source: "src-1"})
 	if err != nil {
@@ -748,7 +749,7 @@ func TestDiagnoseUebersetztAbwesenheitenAlsUnbekanntFlags(t *testing.T) {
 // (`outbound.ErrDiagnosticsStorage`) endet als `codes.Internal`.
 func TestDiagnoseBildetUnbekanntenFehlerAufInternalAb(t *testing.T) {
 	fake := &fakeDiagnose{err: outbound.ErrDiagnosticsStorage}
-	svc := &administrationService{diagnose: fake, log: outbound.NoopLog}
+	svc := &administrationService{diagnose: fake, log: logport.NoopLog}
 	_, err := svc.Diagnose(context.Background(), &administrationv1.DiagnoseRequest{Source: "src-1"})
 	if status.Code(err) != codes.Internal {
 		t.Fatalf("Status: %v (Erwartung: %v)", status.Code(err), codes.Internal)

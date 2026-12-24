@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	domainerrors "github.com/pt9912/pg-change-feed/internal/domain/errors"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
@@ -33,7 +33,7 @@ type registerConsumerResponse struct {
 // `inbound.RegisterConsumerCommand` (`ADR-0057`
 // Teilfrage 4): der Adapter importiert ausschließlich den Inbound Port
 // und Domain-Typen zur Übersetzung, keine Application-Interna.
-func registerConsumerHandler(useCase inbound.RegisterConsumerUseCase, log outbound.LogPort) http.Handler {
+func registerConsumerHandler(useCase inbound.RegisterConsumerUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req registerConsumerRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

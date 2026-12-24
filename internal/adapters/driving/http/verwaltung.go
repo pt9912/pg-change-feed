@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -39,7 +39,7 @@ type enableTableResponse struct {
 // zur Übersetzung, keine Application-Interna. Eine an der Quelle fehlende
 // physische Tabelle trägt `inbound.ErrSourceTableMissing` (`404`,
 // `writeDomainError`).
-func enableTableHandler(useCase inbound.EnableTableUseCase, log outbound.LogPort) http.Handler {
+func enableTableHandler(useCase inbound.EnableTableUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req enableTableRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -89,7 +89,7 @@ type disableTableResponse struct {
 	Retained bool `json:"retained"`
 }
 
-func disableTableHandler(useCase inbound.DisableTableUseCase, log outbound.LogPort) http.Handler {
+func disableTableHandler(useCase inbound.DisableTableUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req disableTableRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -128,7 +128,7 @@ type getStatusResponse struct {
 // Endpunkt). Eine an der Quelle fehlende physische Tabelle trägt
 // `inbound.ErrSourceTableMissing` (`404`); eine nie registrierte Tabelle
 // trägt `enabled=false, retained=false` (`200`).
-func getStatusHandler(useCase inbound.GetStatusUseCase, log outbound.LogPort) http.Handler {
+func getStatusHandler(useCase inbound.GetStatusUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		source, schema, table, publication := q.Get("source"), q.Get("schema"), q.Get("table"), q.Get("publication")
@@ -189,7 +189,7 @@ func toSourceTableResponse(tables []model.SourceTable) []sourceTableResponse {
 // listTablesHandler liest die zwei Pflichtfelder aus Query-Parametern — ein
 // `GET`-Request trägt keinen Body (`ADR-0057` Teilfrage 4, lesender
 // Endpunkt).
-func listTablesHandler(useCase inbound.ListTablesUseCase, log outbound.LogPort) http.Handler {
+func listTablesHandler(useCase inbound.ListTablesUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		source, publication := q.Get("source"), q.Get("publication")

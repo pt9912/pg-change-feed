@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/apifault"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 )
 
@@ -17,7 +17,7 @@ import (
 // abgelehnte Eingabe (`400`) tragen einen Code des Bereichs `E8`; jeder
 // übrige Fehler ist ein unerwarteter interner Fehler (`500`) und wird
 // geloggt, nicht nur verworfen.
-func writeDomainError(ctx context.Context, w http.ResponseWriter, log outbound.LogPort, action string, err error) {
+func writeDomainError(ctx context.Context, w http.ResponseWriter, log logport.LogPort, action string, err error) {
 	switch kind, code := apifault.Classify(err); kind {
 	case apifault.NotFound:
 		writeError(w, http.StatusNotFound, err.Error(), code)
@@ -32,7 +32,7 @@ func writeDomainError(ctx context.Context, w http.ResponseWriter, log outbound.L
 // der Code im Körper ist der der Ursache (`apifault.Classify`), nie ein Code
 // des Bereichs `E8`. Die Warnung trägt `PCF-W4008` und die Ursache im
 // Attribut `error`.
-func writeInternalError(ctx context.Context, w http.ResponseWriter, log outbound.LogPort, action string, err error) {
+func writeInternalError(ctx context.Context, w http.ResponseWriter, log logport.LogPort, action string, err error) {
 	log.Warn(ctx, "http: "+action+" fehlgeschlagen", messagecode.LogKey, messagecode.WarnAPIRequestFailed, "error", err)
 	kind, code := apifault.Classify(err)
 	if kind != apifault.Internal {

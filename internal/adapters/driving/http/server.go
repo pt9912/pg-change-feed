@@ -17,7 +17,7 @@ import (
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/apiauth"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 )
 
 // Config trägt die Verdrahtungs-Eingabe des Adapters (`ADR-0057`
@@ -74,8 +74,8 @@ type Config struct {
 	// Ohne ihn antwortet `GET /changes/stream` mit `503` (`sse.go`).
 	Subscriber changeSubscriber
 	// Log trägt den Telemetrie-Port (`ADR-0024`); ein nicht gesetzter
-	// Wert fällt auf `outbound.NoopLog` zurück.
-	Log outbound.LogPort
+	// Wert fällt auf `logport.NoopLog` zurück.
+	Log logport.LogPort
 }
 
 // Server trägt den `net/http`-Server und dessen Lebenszyklus (`ADR-0057`
@@ -83,7 +83,7 @@ type Config struct {
 // Fremd-Abhängigkeit).
 type Server struct {
 	httpServer *http.Server
-	log        outbound.LogPort
+	log        logport.LogPort
 }
 
 // New verdrahtet Routing und Token-Middleware; der zurückgegebene Server
@@ -91,7 +91,7 @@ type Server struct {
 func New(cfg Config) *Server {
 	log := cfg.Log
 	if log == nil {
-		log = outbound.NoopLog
+		log = logport.NoopLog
 	}
 	tokens := apiauth.FromConfig(cfg.TokenReader, cfg.TokensReader, cfg.TokenAdmin, cfg.TokensAdmin)
 	mux := http.NewServeMux()

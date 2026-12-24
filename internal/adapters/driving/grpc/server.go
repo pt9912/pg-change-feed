@@ -22,7 +22,7 @@ import (
 	"github.com/pt9912/pg-change-feed/gen/cdc/stream/v1"
 	"github.com/pt9912/pg-change-feed/internal/application/port/apiauth"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -77,8 +77,8 @@ type Config struct {
 	// den auch der HTTP-Adapter und der umgebaute CLI-Sondermodus aufrufen.
 	Diagnose inbound.DiagnoseUseCase
 	// Log trägt den Telemetrie-Port (`ADR-0024`); ein nicht gesetzter Wert
-	// fällt auf `outbound.NoopLog` zurück.
-	Log outbound.LogPort
+	// fällt auf `logport.NoopLog` zurück.
+	Log logport.LogPort
 }
 
 // Server trägt den `grpc.Server` und dessen Lebenszyklus (`ADR-0060`).
@@ -86,7 +86,7 @@ type Server struct {
 	grpcServer *grpc.Server
 	addr       string
 	tls        bool
-	log        outbound.LogPort
+	log        logport.LogPort
 }
 
 // New verdrahtet den Stream-Service, den `Administration`-Service
@@ -98,7 +98,7 @@ type Server struct {
 func New(cfg Config) *Server {
 	log := cfg.Log
 	if log == nil {
-		log = outbound.NoopLog
+		log = logport.NoopLog
 	}
 	tokens := apiauth.FromConfig(cfg.TokenReader, cfg.TokensReader, cfg.TokenAdmin, cfg.TokensAdmin)
 	options := []grpc.ServerOption{
@@ -165,7 +165,7 @@ func (s *Server) Shutdown() {
 type changeStreamService struct {
 	streamv1.UnimplementedChangeStreamServer
 	subscriber changeSubscriber
-	log        outbound.LogPort
+	log        logport.LogPort
 }
 
 // StreamChanges registriert einen Empfänger am Broadcaster und überträgt

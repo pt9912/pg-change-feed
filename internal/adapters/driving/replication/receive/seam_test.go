@@ -23,7 +23,7 @@ import (
 	"github.com/pt9912/pg-change-feed/internal/adapters/driving/replication/decode"
 	"github.com/pt9912/pg-change-feed/internal/adapters/driving/replication/mapper"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
 
@@ -365,7 +365,7 @@ func TestParseKeepaliveRejectsShortMessage(t *testing.T) {
 // ohne den Slot neu anzulegen.
 func TestEnsureSlotResumesExistingSlot(t *testing.T) {
 	session := &fakeSession{results: resultWithRow("0/16B3748")}
-	startLSN, err := ensureSlot(context.Background(), outbound.NoopLog, session, "slot_pgc_test")
+	startLSN, err := ensureSlot(context.Background(), logport.NoopLog, session, "slot_pgc_test")
 	if err != nil {
 		t.Fatalf("ensureSlot: %v", err)
 	}
@@ -385,7 +385,7 @@ func TestEnsureSlotCreatesMissingSlot(t *testing.T) {
 		results:      emptyResult(),
 		createResult: pglogrepl.CreateReplicationSlotResult{SlotName: "slot_pgc_test", ConsistentPoint: "0/16B3748"},
 	}
-	startLSN, err := ensureSlot(context.Background(), outbound.NoopLog, session, "slot_pgc_test")
+	startLSN, err := ensureSlot(context.Background(), logport.NoopLog, session, "slot_pgc_test")
 	if err != nil {
 		t.Fatalf("ensureSlot: %v", err)
 	}
@@ -402,7 +402,7 @@ func TestEnsureSlotCreatesMissingSlot(t *testing.T) {
 // Stand zur Fortsetzung (`SPEC-008`, Klasse `replication`).
 func TestEnsureSlotRejectsEmptyConfirmedFlush(t *testing.T) {
 	session := &fakeSession{results: resultWithRow("")}
-	if _, err := ensureSlot(context.Background(), outbound.NoopLog, session, "slot_pgc_test"); !stderrors.Is(err, ErrReplication) {
+	if _, err := ensureSlot(context.Background(), logport.NoopLog, session, "slot_pgc_test"); !stderrors.Is(err, ErrReplication) {
 		t.Fatalf("leerer Slot-Stand: %v", err)
 	}
 }

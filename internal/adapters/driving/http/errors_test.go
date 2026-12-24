@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	domainerrors "github.com/pt9912/pg-change-feed/internal/domain/errors"
 )
 
@@ -37,7 +37,7 @@ func TestWriteDomainErrorBildetEinheitlichAb(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := httptest.NewRecorder()
-			writeDomainError(context.Background(), rec, outbound.NoopLog, "Test", tc.err)
+			writeDomainError(context.Background(), rec, logport.NoopLog, "Test", tc.err)
 			if rec.Code != tc.want {
 				t.Fatalf("Status: %d (Erwartung: %d)", rec.Code, tc.want)
 			}

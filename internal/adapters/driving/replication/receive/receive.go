@@ -23,6 +23,7 @@ import (
 	"github.com/pt9912/pg-change-feed/internal/adapters/driving/replication/decode"
 	"github.com/pt9912/pg-change-feed/internal/adapters/driving/replication/mapper"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
@@ -127,10 +128,10 @@ type Config struct {
 	// Administrations-Goroutine weiter.
 	Assembler *mapper.Assembler
 	// Log trägt den injizierten `LogPort` (`ADR-0024`);
-	// ungesetzt (`nil`) fällt `NewStream` auf `outbound.NoopLog` zurück —
+	// ungesetzt (`nil`) fällt `NewStream` auf `logport.NoopLog` zurück —
 	// bestehende Aufrufstellen (Tests), die dieses Feld nicht setzen,
 	// bleiben unverändert kompilierbar.
-	Log outbound.LogPort
+	Log logport.LogPort
 	// OnStreaming wird aufgerufen, sobald der Server `START_REPLICATION`
 	// bestätigt hat (`ADR-0136`); ungesetzt (`nil`) bleibt der Beginn des
 	// Streamings ohne Meldung.
@@ -171,8 +172,8 @@ type Stream struct {
 	publication string
 	// log trägt die strukturierte Protokollierung über den injizierten
 	// `LogPort` (`ADR-0024`) — nie `nil` (`NewStream`
-	// trägt den `outbound.NoopLog`-Default nach).
-	log outbound.LogPort
+	// trägt den `logport.NoopLog`-Default nach).
+	log logport.LogPort
 	// onStreaming trägt `Config.OnStreaming`; `Run` ruft es nach der
 	// Bestätigung von `START_REPLICATION`.
 	onStreaming func()
@@ -191,7 +192,7 @@ func NewStream(ctx context.Context, cfg Config) (*Stream, error) {
 	}
 	log := cfg.Log
 	if log == nil {
-		log = outbound.NoopLog
+		log = logport.NoopLog
 	}
 	conn, err := connectReplication(ctx, cfg.DSN)
 	if err != nil {
@@ -228,11 +229,11 @@ func NewStream(ctx context.Context, cfg Config) (*Stream, error) {
 // newStreamOnSession verdrahtet den Stream auf eine Naht — der
 // paket-interne Einstieg der netzlosen Tests, die einen Fake anstelle des
 // Treibers fahren; `NewStream` reicht die Treiber-Hülle durch. Ungesetztes
-// `log` (`nil`) fällt auf `outbound.NoopLog` zurück; `conn` trägt der
+// `log` (`nil`) fällt auf `logport.NoopLog` zurück; `conn` trägt der
 // netzlose Aufruf nicht (er bedient allein den öffentlichen Rand `Conn()`).
-func newStreamOnSession(session driverSession, conn *pgconn.PgConn, assembler *mapper.Assembler, source model.SourceID, capture inbound.CaptureInboundPort, log outbound.LogPort) *Stream {
+func newStreamOnSession(session driverSession, conn *pgconn.PgConn, assembler *mapper.Assembler, source model.SourceID, capture inbound.CaptureInboundPort, log logport.LogPort) *Stream {
 	if log == nil {
-		log = outbound.NoopLog
+		log = logport.NoopLog
 	}
 	return &Stream{
 		conn:      conn,
@@ -366,7 +367,7 @@ func parseLSN(what, text string) (pglogrepl.LSN, error) {
 // `pgoutput`), und trägt die Startposition: der Stand von
 // confirmed_flush_lsn des bestehenden Slots bzw. der konsistente Punkt
 // des neu angelegten.
-func ensureSlot(ctx context.Context, log outbound.LogPort, session driverSession, slot string) (pglogrepl.LSN, error) {
+func ensureSlot(ctx context.Context, log logport.LogPort, session driverSession, slot string) (pglogrepl.LSN, error) {
 	values, exists, err := querySingle(ctx, session, slotLSNQuery(slot))
 	if err != nil {
 		return 0, err

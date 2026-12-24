@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 
 	"github.com/pt9912/pg-change-feed/gen/cdc/stream/v1"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
 
@@ -584,7 +584,7 @@ func TestServeMeldetListenerFehler(t *testing.T) {
 func TestStreamChangesSendefehlerWirdWeitergereicht(t *testing.T) {
 	sendefehler := errors.New("transport weg")
 	subscriber := newFakeSubscriber()
-	service := &changeStreamService{subscriber: subscriber, log: outbound.NoopLog}
+	service := &changeStreamService{subscriber: subscriber, log: logport.NoopLog}
 	stream := fakeChangeServerStream{&fakeServerStream{ctx: context.Background(), sendErr: sendefehler}}
 
 	ergebnis := make(chan error, 1)

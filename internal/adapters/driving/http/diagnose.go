@@ -6,7 +6,7 @@ import (
 	"net/url"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -109,7 +109,7 @@ func toDiagnoseResponse(result inbound.DiagnoseResult) diagnoseResponse {
 // Inbound Port — derselbe Use Case, den auch der CLI-Sondermodus und der
 // gRPC-Handler aufrufen, kein zweiter Domänenpfad. Die Authn trägt die
 // vorgelagerte `withToken`-Middleware (`reader`-Rechtsklasse).
-func diagnoseHandler(useCase inbound.DiagnoseUseCase, log outbound.LogPort) http.Handler {
+func diagnoseHandler(useCase inbound.DiagnoseUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		source, err := parseDiagnoseQuery(r.URL.Query())
 		if err != nil {

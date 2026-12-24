@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -120,7 +120,7 @@ func toStreamChange(change *model.Change) streamChange {
 // Die Authentifizierung trägt die vorgelagerte `withToken`-Middleware: ein
 // Aufruf ohne oder mit unbekanntem Bearer-Token endet mit `401`, bevor
 // dieser Handler und damit vor jedem SSE-Event läuft (`ADR-0061` Teilfrage 4).
-func streamChangesHandler(subscriber changeSubscriber, log outbound.LogPort) http.Handler {
+func streamChangesHandler(subscriber changeSubscriber, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if subscriber == nil {
 			writeError(w, http.StatusServiceUnavailable, "ChangeStream ohne Broadcaster verdrahtet", messagecode.WiringPrecondition)

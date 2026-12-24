@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	domainerrors "github.com/pt9912/pg-change-feed/internal/domain/errors"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
@@ -110,7 +110,7 @@ func toReadChangeResponse(change inbound.ReadChange) readChangeResponse {
 // Lese-Vertrags (`limit < 1`, `from > to`) trägt der Port-Kontrakt, ihre
 // Fehler kommen über den Use Case zurück und laufen durch
 // `writeDomainError` (`400`).
-func readChangesHandler(useCase inbound.ReadChangesUseCase, log outbound.LogPort) http.Handler {
+func readChangesHandler(useCase inbound.ReadChangesUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query, err := parseReadChangesQuery(r.URL.Query())
 		if err != nil {

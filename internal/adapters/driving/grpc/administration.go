@@ -16,7 +16,7 @@ import (
 	administrationv1 "github.com/pt9912/pg-change-feed/gen/cdc/administration/v1"
 	"github.com/pt9912/pg-change-feed/internal/application/port/apifault"
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -37,7 +37,7 @@ type administrationService struct {
 	runRetention        inbound.RunRetentionUseCase
 	readChanges         inbound.ReadChangesUseCase
 	diagnose            inbound.DiagnoseUseCase
-	log                 outbound.LogPort
+	log                 logport.LogPort
 }
 
 // administrationError bildet einen Use-Case-Fehler auf einen `codes.*`-Wert
@@ -47,7 +47,7 @@ type administrationService struct {
 // `ErrorInfo` mit dem Meldungscode der Ursache. Ein JSON-Decode-Fehlerfall
 // entfällt strukturell — das Nachrichtenschema ist bereits typisiert
 // (Protobuf).
-func administrationError(ctx context.Context, log outbound.LogPort, action string, err error) error {
+func administrationError(ctx context.Context, log logport.LogPort, action string, err error) error {
 	switch kind, code := apifault.Classify(err); kind {
 	case apifault.NotFound:
 		return statusError(codes.NotFound, err.Error(), code)

@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/pt9912/pg-change-feed/internal/application/port/inbound"
-	"github.com/pt9912/pg-change-feed/internal/application/port/outbound"
+	"github.com/pt9912/pg-change-feed/internal/application/port/logport"
 	"github.com/pt9912/pg-change-feed/internal/domain/messagecode"
 	"github.com/pt9912/pg-change-feed/internal/domain/model"
 )
@@ -30,7 +30,7 @@ type acknowledgeConsumerResponse struct {
 // `inbound.AcknowledgeConsumerCommand` (`ADR-0057`
 // Teilfrage 4): der Adapter importiert ausschließlich den Inbound Port und
 // Domain-Typen zur Übersetzung, keine Application-Interna.
-func acknowledgeConsumerHandler(useCase inbound.AcknowledgeConsumerUseCase, log outbound.LogPort) http.Handler {
+func acknowledgeConsumerHandler(useCase inbound.AcknowledgeConsumerUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req acknowledgeConsumerRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -70,7 +70,7 @@ type getConsumerPositionResponse struct {
 // getConsumerPositionHandler liest die Kennung aus dem Query-Parameter
 // `consumer_id` — ein `GET`-Request trägt keinen Body (`ADR-0057`
 // Teilfrage 4, lesender Endpunkt).
-func getConsumerPositionHandler(useCase inbound.GetConsumerPositionUseCase, log outbound.LogPort) http.Handler {
+func getConsumerPositionHandler(useCase inbound.GetConsumerPositionUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		consumerID := r.URL.Query().Get("consumer_id")
 		if consumerID == "" {
@@ -112,7 +112,7 @@ type removeConsumerResponse struct {
 	Removed    bool   `json:"removed"`
 }
 
-func removeConsumerHandler(useCase inbound.RemoveConsumerUseCase, log outbound.LogPort) http.Handler {
+func removeConsumerHandler(useCase inbound.RemoveConsumerUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req removeConsumerRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
