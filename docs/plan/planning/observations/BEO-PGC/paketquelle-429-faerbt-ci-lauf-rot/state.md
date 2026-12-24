@@ -1,6 +1,10 @@
-Zustand: **offen** — unter der Schwelle (3×), kein Ausgang zugewiesen. Beide
-Auftreten sind mit einem Neustart des Laufs erledigt; eine Maßnahme (Cache der
-Gradle-Abhängigkeiten, Wiederholung im Bau) ist nicht entschieden.
+Zustand: **offen** — Schwelle (3×) erreicht, kein Ausgang zugewiesen. Die
+Entscheidung liegt beim Nutzer; Frist ist die Closure von
+`slice-driving-adapter-outbound-trennung` (dort §2).
 
-Zähler (abgeleitet): **2×** (evidence/slice-go-1-27-5-digest-und-protobuf-dev.md,
-evidence/slice-gate-werkzeug-acheck-v0-26-0.md).
+Vorlage: Der Architect empfiehlt einen `paths`-Filter in
+`.github/workflows/examples.yml` (übernommen vom Auftraggeber).
+
+Zähler (abgeleitet): **3×** (evidence/slice-go-1-27-5-digest-und-protobuf-dev.md,
+evidence/slice-gate-werkzeug-acheck-v0-26-0.md,
+evidence/slice-acheck-wanduhr-verbot.md).

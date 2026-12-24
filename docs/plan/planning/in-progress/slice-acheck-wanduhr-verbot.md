@@ -87,19 +87,21 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [x] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9). Beleg: Lauf auf `6a948cb0` mit
       diesem Plan im Arbeitsbaum, Exit 0; der Lauf am Plan-Commit steht im Bericht.
-- [ ] **Bedingung vor der Closure — Ausgang für**
+- [x] **Bedingung vor der Closure — Ausgang für**
       `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open` (3×): Der Architect weist
       ihn zu; die Vorlage steht in der `state.md` des Eintrags. Kein Liefer-Punkt
-      und keine Bedingung für den Start.
+      und keine Bedingung für den Start. Beleg: *verkörpert* in
+      [`AGENTS.md`](../../../../AGENTS.md) §4, zweite Regel; Verdikt
+      `architect-verdict-messwerkzeug-grenze-unbenannt-fail-open`.
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
       Beleg: `review-slice-acheck-wanduhr-verbot` (Commit `1b632fe1`), 0 HIGH,
       0 MEDIUM, 1 LOW, 3 INFO; F-1 und F-2 beantwortet durch
       `architect-verdict-acheck-grenze-punkt-3-schluss`.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
@@ -114,7 +116,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `.a-check.yml` | update | Block `forbidden_constructs` ([`ADR-0165`](../../adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md) Entscheidung 2) |
 | `harness/sensors/a-check.md` | update | §Vertrag, §Grenze Punkt 3, §Bindung |
 | `harness/README.md` §Sensors | update | Zeile `make a-check`: Vertrag und Bindung |
-| `AGENTS.md` §4, `state.md` zu `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open`, zwei Verdikte unter `docs/reviews/` | übernommen | Artefakte des Architect, per `cherry-pick` (`20f515ae`, `d5e8ef93`): Text zu §Grenze Punkt 3 und Ausgang des Register-Eintrags |
+| `AGENTS.md` §4, `state.md` zu `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open`, drei Verdikte unter `docs/reviews/` | übernommen | Artefakte des Architect (`20f515ae`, `d5e8ef93`, `c67bc535`): Text zu §Grenze Punkt 3 und Ausgang des Register-Eintrags |
 | Testdateien | keine | der Beleg sind die drei Verstöße auf der Kopie |
 
 **Texte des Architect** (wörtlich aus dem Verdikt
@@ -249,7 +251,11 @@ dasteht.
 - **Ein Satz des Vertrags stimmt an einer Stelle nicht, die niemand geprobt hat.**
   Der Architect hat je Schicht ein Paket gemessen, die übrigen sind aus den Globs
   hergeleitet; §Grenze Punkt 3 nennt mehrere ungemeldete Formen. Zu belegen durch
-  eine Probe je Form. — **Ausgang:** offen bis Closure.
+  eine Probe je Form. — **Ausgang:** *entfallen*. Jede in §Vertrag und §Grenze
+  Punkt 3 genannte Form ist gefahren (Belege in §7, wiederholt in Review und
+  Verifikation), und die geltende Fassung ist an keiner widerlegt; nicht jede
+  Form lief in jedem Paket. Eine Probe widerlegte den ersten Text des Architect
+  („`time` hinter `;`“), bevor er committet war.
 
 ## 7. Closure-Notiz
 
@@ -333,9 +339,57 @@ Use Case, wo nicht anders genannt):
 „Jede Schreibweise“ und „jeder Text“ sind aus diesen Fällen **hergeleitet**
 (übernommen aus dem Verdikt, §2).
 
-Die Closure ergänzt: Was hat funktioniert · Was ging anders
-als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
-Risiken aus §6 · Drei Paarungen.
+### Closure
+
+**Post-Push-Läufe am Stand `96ccc9c1`** (gemessen mit `gh api`): `ci`
+51581381423 grün; `e2e` 51581381576 grün (PostgreSQL 17 und 18), beide im
+ersten Versuch; `examples` 51581381511 im ersten Versuch rot im Kotlin-Job
+159424002672, im zweiten grün (C# und Kotlin). Der rote Versuch brach beim
+Image-Bau in `./gradlew --no-daemon help` ab, weil `repo.maven.apache.org` mit
+HTTP 429 antwortete; ein Test lief nicht. Den Neustart deckt die Regel des
+Nutzers für reine Netzfehler: einmal neu starten (übernommen vom Auftraggeber).
+
+- **Was hat funktioniert:** Die Probe je Form fand den Fehler im vorgegebenen
+  Text, bevor er committet war. Review und Verifikation fuhren die Aussagen des
+  Vertrags mit eigenen Dateien nach.
+- **Was ging anders als geplant:** Der Text zu §Grenze Punkt 3 brauchte drei
+  Fassungen; erst die letzte nennt die Klasse und ihre Ursache statt einzelner
+  Formen. Die Bedingung aus §4 für `in-progress` → `open` trat ein, und die
+  Arbeit lief ohne Move weiter (F-4).
+- **Befunde aus Review und Verifikation:**
+  - F-1 (LOW, Umbruch nach `time.` ungemeldet und ungenannt) und F-2 (INFO,
+    Fehlalarm an `uptime.Now`): beantwortet durch die Schlussfassung
+    (`c67bc535`, `039eedda`), beide Fälle in der Verifikation nachgefahren.
+  - F-3 (INFO, `internal/application/` außerhalb von `port/` und `usecase/` ist
+    ohne Regel): angenommen. Dort liegt keine Go-Datei, der Lauf druckt an einer
+    neuen den Abdeckungs-Hinweis, und §Grenze Punkt 1 des Vertrags nennt das.
+    Wer dort ein Paket anlegt, gibt ihm eine Schicht in `.a-check.yml`.
+  - F-4 (INFO, Rückführung ohne Move): zutreffend. Der Inhalt ging wie
+    vorgeschrieben an den Architect; ausgeblieben ist nur der Move, auf Vorgabe
+    des Auftraggebers. Kein Register-Eintrag: ein Einzelfall ohne Folge für das
+    Ergebnis.
+  - V-1 (INFO, §3 nannte zwei von drei Verdikten): in §3 berichtigt.
+- **Steering-Loop-Eintrag:** geschärfte Regel: Kein Grün, das mehr verspricht als
+  der Vertrag; jede neue oder geänderte Zusage oder Grenze ist an einem Fall
+  gefahren. Auslöser: `slice-zitat-vergleich-werkzeug`,
+  `slice-spec-festlegungen-doku-gates`, `slice-gate-werkzeug-acheck-v0-26-0` (3×)
+  — liegt in `AGENTS.md §4`
+- **Trigger-Audit:** ADR — für das Gate steht
+  [`ADR-0166`](../../adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)
+  zur Umsetzung an, Adresse unter Folge-Slices. Carveout — keiner aktiv.
+  Coverage-Gate — Endstufe 80. Hard Rule — nichts fällig.
+- **Beobachtungs-Register (`../observations/`):**
+  - `BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open/`: verkörpert; Beleg
+    `evidence/slice-acheck-wanduhr-verbot.md` ergänzt (F-1) — Zähler 4×. Der
+    Ausgang bleibt: Das Verdikt nimmt unbekannte Formen als Rest an und
+    begründet, warum kein Sensor möglich ist (dort §2 und §3).
+  - `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot/`: Beleg
+    `evidence/slice-acheck-wanduhr-verbot.md` ergänzt — Zähler 3×, **Schwelle
+    erreicht**, offen. Die Entscheidung liegt beim Nutzer; die Vorlage steht in
+    der `state.md`, die Frist ist die Closure von
+    `slice-driving-adapter-outbound-trennung` (dort §2).
+- **Folge-Slices:** `slice-driving-adapter-outbound-trennung`.
+- **Risiken aus §6:** ein Risiko, *entfallen*; Begründung in §6.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
