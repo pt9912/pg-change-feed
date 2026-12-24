@@ -9,10 +9,17 @@ languages:
   go: ["**/*.go"]
 # Liegt eine Datei unter mehreren Globs, zählt der längste Pfad-Präfix.
 layers:
+  # `internal` und `adapters` fangen jeden Pfad auf, der keine eigene Schicht
+  # hat. Beide haben keine Kante: Ein neues Paket, das eine andere Schicht
+  # benutzt oder von ihr benutzt wird, bekommt hier zuerst seine Schicht
+  # (ADR-0167).
+  internal: ["internal/**"]
+  adapters: ["internal/adapters/**"]
   domain:   ["internal/domain/**"]
-  # `ports` trägt jedes Paket unter `port/` außer den Outbound Ports: die
-  # Inbound Ports, `apiauth`, `apifault` und `logport`.
+  # `ports` trägt jedes Paket unter `port/` außer den Inbound und Outbound
+  # Ports: `apiauth`, `apifault` und `logport`.
   ports:    ["internal/application/port/**"]
+  inbound:  ["internal/application/port/inbound/**"]
   outbound: ["internal/application/port/outbound/**"]
   app:      ["internal/application/usecase/**"]
   # `stream` ist der Replication Stream, der einzige Driving Adapter mit einer
@@ -47,7 +54,7 @@ layers:
   # `contract` ist keine Komponente der Sicht (§2), sondern die Gate-Scope-
   # Gruppe der erzeugten Vertragsfläche unter `gen/**` (ADR-0076): der aus
   # den `.proto`-Quellen erzeugte Go-Code liegt an einem öffentlichen Pfad,
-  # damit `driving`, `tooling` und `examples` ihn referenzieren können, ohne
+  # damit die Adapter, `tooling` und `examples` ihn referenzieren können, ohne
   # einander zu referenzieren.
   contract: ["gen/**"]
 edges:
@@ -55,40 +62,52 @@ edges:
   # referenzieren die Domain; Adapter referenzieren Ports und Domain-Typen
   # (Mapper übersetzen) — nicht umgekehrt.
   - {from: ports,    to: domain}
+  - {from: inbound,  to: domain}
   - {from: outbound, to: domain}
-  # `apifault` klassifiziert Fehlerwerte der Outbound Ports; `outbound` führt
-  # `LogPort` und `NoopLog` als Alias auf `logport`.
+  # `apifault` klassifiziert Fehlerwerte der Inbound und Outbound Ports;
+  # `outbound` führt `LogPort` und `NoopLog` aus `logport` weiter. Zwischen
+  # `inbound` und `outbound` gibt es keine Kante.
+  - {from: ports,    to: inbound}
   - {from: ports,    to: outbound}
   - {from: outbound, to: ports}
   - {from: app,      to: domain}
   - {from: app,      to: ports}
+  - {from: app,      to: inbound}
   - {from: app,      to: outbound}
   # Die Kante `driving` → `outbound` gibt es nicht: Ein Driving Adapter spricht
   # über Inbound Ports. `stream` → `outbound` gilt für das ganze Paket, erlaubt
   # ist dort nur `SchemaStorePort` samt seinen Fehlerwerten (ADR-0166).
   - {from: driving,  to: ports}
+  - {from: driving,  to: inbound}
   - {from: driving,  to: domain}
   - {from: stream,   to: ports}
+  - {from: stream,   to: inbound}
   - {from: stream,   to: outbound}
   - {from: stream,   to: domain}
+  # `driven` → `inbound` braucht nur ein Test von `postgresstorage` für einen
+  # Fehlerwert; im übrigen Code ist der Import Review-Prüfpflicht.
   - {from: driven,   to: ports}
+  - {from: driven,   to: inbound}
   - {from: driven,   to: outbound}
   - {from: driven,   to: domain}
-  # Den erzeugten Protokoll-Stub benutzen der gRPC-Adapter, der Wegwerf-Client
-  # `tools/harness/grpcclient` und `examples/grpc-client`. `tooling` hat keine
-  # Kante auf eine Schicht unter `internal/**`; ein solcher Import bleibt
-  # `wrong-direction`.
+  # Die erzeugte Vertragsfläche steht den Adaptern, den Wegwerf-Clients und den
+  # Beispielen offen. `tooling` und `examples` haben keine Kante auf eine
+  # Schicht unter `internal/**`; ein solcher Import bleibt `wrong-direction`.
   - {from: driving,  to: contract}
+  - {from: stream,   to: contract}
+  - {from: driven,   to: contract}
   - {from: tooling,  to: contract}
   - {from: examples, to: contract}
 
 # Wanduhr (`ADR-0165`): Ports und Use Cases lesen die Zeit über den
 # `ClockPort`, die Domain importiert `time` nicht. Die Muster sind Text: ein
 # Alias-Import (`import t "time"`) in Ports oder Use Cases bleibt ungemeldet.
-# `outbound` ist eine eigene Schicht und braucht deshalb die eigene Zeile.
+# `inbound` und `outbound` sind eigene Schichten und brauchen deshalb je eine
+# eigene Zeile.
 forbidden_constructs:
   domain: ['"time"']
   ports: ["time.Now", "time.Since", "time.Until"]
+  inbound: ["time.Now", "time.Since", "time.Until"]
   outbound: ["time.Now", "time.Since", "time.Until"]
   app: ["time.Now", "time.Since", "time.Until"]
 
@@ -96,13 +115,13 @@ forbidden_constructs:
 # `internal/bootstrap` und `cmd` — und in den Verdrahtungs-Tests, die
 # denselben Aufbau als Test tragen (MVP-Integrationstest gegen die
 # Compose-Umgebung, `test/integration`).
-# Die vier Testdateien verdrahten nichts: Sie geben Fehlerwerte der Outbound
-# Ports in ihre Fakes und sind hier von allen Schichten-Regeln ausgenommen
-# (ADR-0166).
 composition_root:
   - "internal/bootstrap/**"
   - "cmd/**"
   - "test/integration/**"
+  # Die vier Testdateien verdrahten nichts: Sie geben Fehlerwerte der Outbound
+  # Ports in ihre Fakes und sind hier von allen Schichten-Regeln ausgenommen
+  # (ADR-0166).
   - "internal/adapters/driving/grpc/administration_test.go"
   - "internal/adapters/driving/http/diagnose_test.go"
   - "internal/adapters/driving/http/errorcode_test.go"

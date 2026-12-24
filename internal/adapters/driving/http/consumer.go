@@ -27,9 +27,7 @@ type acknowledgeConsumerResponse struct {
 }
 
 // acknowledgeConsumerHandler übersetzt den JSON-Request in
-// `inbound.AcknowledgeConsumerCommand` (`ADR-0057`
-// Teilfrage 4): der Adapter importiert ausschließlich den Inbound Port und
-// Domain-Typen zur Übersetzung, keine Application-Interna.
+// `inbound.AcknowledgeConsumerCommand` (`ADR-0057` Teilfrage 4).
 func acknowledgeConsumerHandler(useCase inbound.AcknowledgeConsumerUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req acknowledgeConsumerRequest

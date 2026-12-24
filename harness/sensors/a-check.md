@@ -9,6 +9,12 @@ Abhängigkeiten zeigen nach innen, Driving und Driven Adapter importieren
 einander nicht, und Driving Adapter importieren keine Outbound Ports; allein der
 Replication Stream darf es (`wrong-direction`,
 [`ADR-0166`](../../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md)).
+Inbound und Outbound Ports importieren einander nicht. Ein Paket unter
+`internal/` ohne eigene Schicht darf keine der übrigen Schichten importieren und
+von keiner importiert werden (`wrong-direction`; bei Paketen direkt unter
+`internal/adapters/` je nach Importeur auch `app-impurity`, `port-impurity` oder
+`lateral-adapter`;
+[`ADR-0167`](../../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md)).
 Domain, Ports und Use Cases lesen die Wanduhr nicht direkt
 (`forbidden-construct`, in der Schicht `ports` `port-impurity`;
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md)).
@@ -32,7 +38,10 @@ vier einzeln genannte Tests der HTTP- und gRPC-Adapter.
    Cases; Importe zwischen Adaptern derselben Schicht (`http` und `grpc`, oder
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
-   Import von `internal/bootstrap`; ein Import einer anderen Schicht in
+   Outbound Port, den ein anderes Paket unter `port/` als `inbound` (etwa
+   `apifault`) per Alias an einen Driving Adapter weiterreicht; Importe zwischen
+   Paketen unter `internal/`, die beide keine eigene Schicht haben und außerhalb
+   von `internal/adapters/` liegen; ein Import einer anderen Schicht in
    unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
    Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
    Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
@@ -72,5 +81,6 @@ supersedes [`ADR-0036`](../../docs/plan/adr); Änderungs-Ausnahmeklausel
 gefasst durch [`ADR-0068`](../../docs/plan/adr/0068-wegwerf-clients-begrenzte-import-berechtigung.md)) ·
 [`ADR-0165`](../../docs/plan/adr/0165-wanduhr-verbot-maschinell-ueber-a-check.md) ·
 [`ADR-0166`](../../docs/plan/adr/0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md) ·
+[`ADR-0167`](../../docs/plan/adr/0167-a-check-schichten-ohne-luecke-unter-internal.md) ·
 `.a-check.yml` (deklarativer Stand) · Image-Digest in
 `a-check.mk` (Pin-Hebung = bewusster Commit).

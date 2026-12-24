@@ -1,11 +1,9 @@
 // Package http trägt den HTTP/JSON-Driving-Adapter (`ADR-0057`): Routing,
 // Server-Lebenszyklus und die Zusammensetzung aus Token-Middleware und
-// Handlern. Der Adapter importiert ausschließlich Inbound Ports
-// (`internal/application/port/inbound`) und Domain-Typen zur
-// Request-/Response-Übersetzung — keine Driven-Adapter-Interna, keine
-// Application-Interna (`ADR-0057` Teilfrage 4), maschinell geprüft über
-// `a-check`: dieses Verzeichnis gehört in `.a-check.yml` zur Schicht
-// `driving`.
+// Handlern. Außerhalb der Tests importiert das Paket aus `internal/` nur
+// Domain-Pakete und Pakete unter `internal/application/port` außer `outbound`.
+// Einen Import von `outbound`, `usecase` oder einem Driven Adapter meldet
+// `make a-check` (Schicht `driving` in `.a-check.yml`).
 package http
 
 import (

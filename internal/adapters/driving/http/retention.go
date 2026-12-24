@@ -26,9 +26,7 @@ type runRetentionResponse struct {
 }
 
 // runRetentionHandler übersetzt den JSON-Request in
-// `inbound.RunRetentionCommand` (`ADR-0057`
-// Teilfrage 4): der Adapter importiert ausschließlich den Inbound Port und
-// Domain-Typen zur Übersetzung, keine Application-Interna. Die Policy
+// `inbound.RunRetentionCommand` (`ADR-0057` Teilfrage 4). Die Policy
 // entsteht über den Domänen-Konstruktor — eine negative Dauer endet über die
 // Invariante, bevor der Use Case aufgerufen wird.
 func runRetentionHandler(useCase inbound.RunRetentionUseCase, log logport.LogPort) http.Handler {

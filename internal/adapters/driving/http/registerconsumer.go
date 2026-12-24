@@ -30,9 +30,7 @@ type registerConsumerResponse struct {
 }
 
 // registerConsumerHandler übersetzt den JSON-Request in
-// `inbound.RegisterConsumerCommand` (`ADR-0057`
-// Teilfrage 4): der Adapter importiert ausschließlich den Inbound Port
-// und Domain-Typen zur Übersetzung, keine Application-Interna.
+// `inbound.RegisterConsumerCommand` (`ADR-0057` Teilfrage 4).
 func registerConsumerHandler(useCase inbound.RegisterConsumerUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req registerConsumerRequest

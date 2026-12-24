@@ -34,10 +34,8 @@ type enableTableResponse struct {
 }
 
 // enableTableHandler übersetzt den JSON-Request in
-// `inbound.EnableTableCommand` (`ADR-0057` Teilfrage 4):
-// der Adapter importiert ausschließlich den Inbound Port und Domain-Typen
-// zur Übersetzung, keine Application-Interna. Eine an der Quelle fehlende
-// physische Tabelle trägt `inbound.ErrSourceTableMissing` (`404`,
+// `inbound.EnableTableCommand` (`ADR-0057` Teilfrage 4). Eine an der Quelle
+// fehlende physische Tabelle trägt `inbound.ErrSourceTableMissing` (`404`,
 // `writeDomainError`).
 func enableTableHandler(useCase inbound.EnableTableUseCase, log logport.LogPort) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

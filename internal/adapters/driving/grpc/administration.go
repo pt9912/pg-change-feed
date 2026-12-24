@@ -1,10 +1,9 @@
 // administration.go trägt den `Administration`-Service (`ADR-0132`): elf
 // unäre RPCs, jeder ruft denselben Inbound Use Case wie sein HTTP-Äquivalent
 // in `internal/adapters/driving/http/{consumer,registerconsumer,verwaltung,
-// retention,readchanges,diagnose}.go` — kein zweiter Domänenpfad. Der
-// Adapter importiert ausschließlich Inbound Ports und Domain-Typen zur
-// Übersetzung, keine Driven-Adapter- oder Application-Interna, dieselbe
-// Grenze wie beim bestehenden Stream-Handler und beim HTTP-Adapter.
+// retention,readchanges,diagnose}.go` — kein zweiter Domänenpfad. Für die
+// Importe gilt dieselbe Grenze wie im HTTP-Adapter (Paket-Kommentar in
+// `internal/adapters/driving/http/server.go`).
 package grpc
 
 import (
