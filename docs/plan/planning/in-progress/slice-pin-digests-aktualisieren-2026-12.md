@@ -93,16 +93,16 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
 Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
-- [ ] **Hebung und Nachzug (Liefer-Punkt 1).** Alle Fundstellen der neun
+- [x] **Hebung und Nachzug (Liefer-Punkt 1).** Alle Fundstellen der neun
       Referenzen (§3) tragen den neuen Index-Digest, die Kommentare daneben
       nennen den neuen Stand; der `diff`-Suchlauf findet keinen alten Digest,
       und `make pin-stale-all` druckt für die neun `OK`. Weiter driften dürfen
       nur `d-migrate` und `a-check`, das Ziel endet deshalb noch rot.
-- [ ] **Belege (Liefer-Punkt 2).** Jeder Lauf aus der Tabelle „Prüfumfang je
+- [x] **Belege (Liefer-Punkt 2).** Jeder Lauf aus der Tabelle „Prüfumfang je
       Pin“ (§3) endet am Stand der Hebung mit Exit 0; Befehl, Exit-Code und
       gedruckte Zeile stehen in §7. Für die Bau-Ziele zählt ein Lauf nur mit
       ausgeführter Test-Stufe, nicht mit einer Schicht aus dem Cache.
-- [ ] **Folgepflicht aus
+- [x] **Folgepflicht aus
       [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md)
       (Liefer-Punkt 3).**
       (a) `Dockerfile`, Stufe `proto`: `protobuf-dev=31.1-r4` wird zu
@@ -119,7 +119,7 @@ Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
 
 Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 
-- [ ] `make gates` grün (Exit-Code direkt ausgewertet,
+- [x] `make gates` grün (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9).
 - [ ] Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples` am
       gepushten Stand grün und mit Laufnummer in §7 gelesen
@@ -220,11 +220,36 @@ a081ed6f 33 -n -E 'PostgreSQL 1[78]\.[0-9]+' -- . ':!docs/reviews' ':!docs/plan/
 a081ed6f 2 -n -E 'protobuf-dev=31\.1-r4' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
-  Am Stand der Hebung ergänzt der Implementer die `diff`-Zeilen: Erwartung 0 für
-  jeden alten Digest und für `protobuf-dev=31.1-r4`, dieselben Anzahlen für die
-  neuen Digests, die PostgreSQL-Zeile ohne weggefallene Messangabe (§1).
-  Gefundenes und Nichtgefundenes stehen danach hier; `make suchlauf-nachmessen`
-  endet mit Exit 0.
+  Am Stand der Hebung (`diff`), derselbe Suchraum:
+
+```suchlauf
+diff 0 -n -E 'b0f9560a2de0|77f585114c32|af6acf9a6b85|ac8f88a6494b|e70cdb7f80b0|b89586dc1778|3e3c176ffed1|cff19e621568|c3e521df8b2b' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 35 -n -E '84962f84a57f|8b91ad9fee48|fa092d225d8f|75e4e163eab3|3060a8127b75|a23dfdaf46f0|29a28010cbba|6d1ef73b35eb|6c905f47039c' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E '84962f84a57f' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 8 -n -E '8b91ad9fee48' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 3 -n -E 'fa092d225d8f' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 4 -n -E '75e4e163eab3' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 6 -n -E '3060a8127b75' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 4 -n -E 'a23dfdaf46f0' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 6 -n -E '29a28010cbba' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 2 -n -E '6d1ef73b35eb' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 1 -n -E '6c905f47039c' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'trivy v0\.75|Python 3\.14\.8|real ermittelt 2026-10-03' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 3 -n -E 'trivy v0\.77|Python 3\.14\.11|real ermittelt 2026-12-24' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 33 -n -E 'PostgreSQL 1[78]\.[0-9]+' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'protobuf-dev=31\.1-r4' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 4 -n -E 'protobuf-dev=~31\.1' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+```
+
+  **Gefunden und nachgezogen:** alle 35 Zeilen der alten Digests, die drei
+  Stand-Angaben daneben (Trivy-Version, Python-Version, Ermittlungsdatum) und
+  beide Stellen der `protobuf-dev`-Revision. **Gefunden und bewusst stehen
+  gelassen:** 33 Messangaben „PostgreSQL 17.x/18.x“ (§1); von den vier Zeilen
+  mit `protobuf-dev=~31.1` liegen zwei in
+  [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md).
+  **Nicht gefunden:** ein weiterer alter Digest oder eine Versionsangabe zu
+  NATS, .NET oder Temurin neben einem Pin; ein Träger in einer fremden Datei,
+  der zu melden wäre.
 
 ## 4. Trigger
 
@@ -285,8 +310,46 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Der Implementer trägt hier seine Belege ein (je Lauf Befehl, Exit-Code,
-gedruckte Zeile). Die Closure ergänzt: Was hat funktioniert · Was ging anders
+**Belege des Implementers** (Läufe vom 2026-12-24, lokal, Exit-Codes direkt
+gelesen). Gehoben sind alle neun Digests mit den Werten aus §3; die Registry
+nannte vor jedem Commit dieselben. Am Image gelesen: NATS `v2.15.4`, .NET SDK
+`10.0.405`, Runtime `10.0.16`, Temurin JDK und JRE `21.0.13.1+2`, Python
+`3.14.11`, Trivy `0.77.0`.
+
+| Befehl | Exit | Gedruckte Zeile (gekürzt) |
+|---|---|---|
+| `make test-store` | 0 | `DB-Adapter-Coverage 82.70% erfuellt Schwelle 80%` |
+| `make test-replication` | 0 | `PostgreSQL 18.7: Keepalive inmitten der Transaktion …`, `--- PASS: TestSourceKeepaliveInsideTransactionDeliversWholeTransaction` |
+| `make test-replication PG_TEST_IMAGE=<Pin 17>` | 0 | `PostgreSQL 17.12: Keepalive inmitten der Transaktion …`, derselbe Test `PASS` |
+| `make image` | 0 | — (Voraussetzung der Compose-Läufe) |
+| `bash tools/harness/run-schema-rollout-guard-test.sh` | 0 | `run-schema-rollout-guard-test: OK — alle Belege real erbracht` |
+| `bash tools/bench-source-impact.sh` | 0 | `t_sync 3.275 ms`, `Zusatzlatenz Δ 3.029 ms …, Grenze … = 4.912 ms` |
+| `make test-integration` (PostgreSQL 18.7, NATS noch 2.15.0) | 0 | `Lauf abgeschlossen — … 21 Go-Zeilen und 59 Bash-Zeilen` |
+| `make test-integration` (PostgreSQL 18.7, NATS 2.15.4) | 0 | dieselbe Zeile |
+| `make test-notify` | 0 | `ok … internal/adapters/driven/natsstream` |
+| `make sdk-pack-csharp` | 0 | `Passed: 254` (Test-Stufe ausgeführt) |
+| `make examples-csharp` | 0 | `Passed:` 54, 25, 9, 61, 20 (Test-Stufen ausgeführt) |
+| `make test-sdk-csharp-integration` | 0 | sechs Beleg-Zeilen `grün`, zuletzt `TLS-Belege` (Lauf mit NATS 2.15.0) |
+| `make sdk-pack-kotlin` | 0 | `> Task :test`, `BUILD SUCCESSFUL` |
+| `make examples-kotlin` | 0 | `:test` der fünf Module ausgeführt, `BUILD SUCCESSFUL` |
+| `make test-sdk-kotlin-integration` | 0 | sechs Beleg-Zeilen `grün` |
+| `make sdk-pack-python` | 0 | `252 passed, 6 warnings`; am alten Digest gebaut dieselbe Zahl |
+| `make test-sdk-python-integration` | 0 | sechs Beleg-Zeilen `grün` |
+| `make example-demo-up`, am Ende `make example-demo-down` | 0, 0 | `Demo-Umgebung bereit` |
+| `make example-run-csharp SURFACE=http ARGS="--source demo-source --publication pub_demo"` | 0 | `{"tables":[{"table_id":"tbl-orders",…` |
+| `make example-run-kotlin SURFACE=http ARGS="--source demo-source --publication pub_demo"` | 0 | dieselbe Antwort |
+| `make image-cve`, alter und neuer Trivy-Pin | 0, 0 | beide je `0` für das Basis-Image und das Binary; kein Unterschied in den Funden |
+| `docker build --no-cache-filter proto,proto-export --target proto-export .` | 0 | `Installing protobuf-dev (31.1-r4)` (kein Cache-Treffer) |
+| `make generated-sync` | 0 | drei Zeilen `geprueft: gen/…`; `git status` ohne Änderung unter `gen/` |
+| `make pin-stale-all` | 2 | `17 Referenzen — 15 OK, 2 DRIFT, 0 UNBESTIMMT`; Drift nur `d-migrate` und `a-check` |
+
+**Abweichungen:** Der in §3 genannte Aufruf `make example-run-* SURFACE=http`
+endet ohne `ARGS` mit Exit 2 (`--source und --publication sind Pflicht`); die
+Tabelle trägt die Form aus `examples/README.md`. Docker Hub antwortete zunächst
+mit `429 Too Many Requests`; die Pulls gelangen später ohne anderen
+Bezugsweg. Der Bench-Lauf lief auf einem Rechner mit fremder Last.
+
+Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
 Risiken aus §6 · Drei Paarungen.
 
