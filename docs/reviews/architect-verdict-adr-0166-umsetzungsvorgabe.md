@@ -215,11 +215,14 @@ gRPC-Adapter.
    zwei Driven Adapter); ein Driven Adapter, der einen Inbound Port importiert;
    ein anderer Outbound Port als `SchemaStorePort` im Replication Stream; ein
    Import von `internal/bootstrap`; ein Import einer anderen Schicht in
-   Rohstring-Form oder hinter `;`; in der Domain ein Import von `time` in
-   Rohstring-Form; in Ports und Use Cases ein Wanduhr-Aufruf über einen Alias
-   oder Punkt-Import von `time`. Diese Fälle bleiben Review-Prüfpflicht.
-   Umgekehrt meldet das Wanduhr-Verbot auch Zeichenketten-Literale: `"time"` in
-   der Domain, `time.Now`, `time.Since` und `time.Until` in Ports und Use Cases.
+   unüblicher Schreibweise, etwa als Rohstring oder hinter `;`. Das
+   Wanduhr-Verbot sucht die Muster aus `.a-check.yml` als Text je Zeile, ohne
+   Kommentare; Importe und Symbole kennt es nicht. Ungemeldet bleibt deshalb
+   jede Schreibweise, in der das Muster nicht zusammenhängend dasteht, etwa ein
+   Rohstring-Import von `time` in der Domain, ein Alias, ein Punkt-Import oder
+   ein Umbruch nach `time.` in Ports und Use Cases. Diese Fälle bleiben
+   Review-Prüfpflicht. Umgekehrt wird jeder Text gemeldet, der das Muster
+   enthält, etwa ein Zeichenketten-Literal oder `uptime.Now`.
 ```
 
 §Bindung nennt zusätzlich `ADR-0166` als Link; im Text des Vertrags werden beide
@@ -268,5 +271,8 @@ nicht anders genannt. Die Konfiguration war die Datei aus §3.
 | `time` in `domain/model`: hinter `;`, als Punkt-Import, als Literal `"time"` | je Exit 1; als Rohstring kein Befund |
 | `port/inbound`, `port/outbound`, `usecase/capture`: Aufruf über Alias oder Punkt-Import | kein Befund |
 | dieselben drei: Literal mit `time.Now`, `time.Since`, `time.Until` | je Exit 1 |
+| `port/outbound`, `usecase/capture`: Umbruch nach `time.`; `time.Now()` im Kommentar | kein Befund |
+| dieselben zwei: `uptime.Now()` | je Exit 1 |
+| `pgx` in Domain, `port/outbound`, `usecase/capture`; `http` → `grpc`; `natsstream` → `natsnotify` und → `port/inbound`; `internal/bootstrap` aus fünf Schichten | kein Befund |
 
 `make gates` und `make coverage-gate` liefen für die Probe nicht.
