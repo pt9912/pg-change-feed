@@ -49,8 +49,8 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0037 | Implementierungsreihenfolge | Accepted | 2026-09-09 | [0037-implementierungsreihenfolge.md](0037-implementierungsreihenfolge.md) |
 | ADR-0038 | Implementierungssprache Go (→ ADR-0039) | Superseded | 2026-09-09 | [0038-implementierungssprache-go.md](0038-implementierungssprache-go.md) |
 | ADR-0039 | Paketstruktur-Detaillierung (Go) (→ ADR-0042) | Superseded | 2026-09-09 | [0039-paketstruktur-detaillierung-go.md](0039-paketstruktur-detaillierung-go.md) |
-| ADR-0040 | ClockPort (Zeit als Outbound Port) | Accepted | 2026-09-09 | [0040-clockport.md](0040-clockport.md) |
-| ADR-0041 | a-check als Maschinenform der Architektur-Prüfung (→ ADR-0068, teilweise) | Accepted | 2026-09-09 | [0041-a-check-maschinenform-architekturpruefung.md](0041-a-check-maschinenform-architekturpruefung.md) |
+| ADR-0040 | ClockPort (Zeit als Outbound Port) (→ ADR-0165, teilweise) | Accepted | 2026-09-09 | [0040-clockport.md](0040-clockport.md) |
+| ADR-0041 | a-check als Maschinenform der Architektur-Prüfung (→ ADR-0068/0165, teilweise) | Accepted | 2026-09-09 | [0041-a-check-maschinenform-architekturpruefung.md](0041-a-check-maschinenform-architekturpruefung.md) |
 | ADR-0042 | Transport-Typen am Port | Accepted | 2026-09-09 | [0042-transport-typen-am-port.md](0042-transport-typen-am-port.md) |
 | ADR-0043 | Schemamigrationen mit d-migrate | Accepted | 2026-09-09 | [0043-schemamigrationen-mit-d-migrate.md](0043-schemamigrationen-mit-d-migrate.md) |
 | ADR-0044 | Image-Beleg-Semantik (Digest ist lauf-gebunden) | Accepted | 2026-09-09 | [0044-image-beleg-semantik.md](0044-image-beleg-semantik.md) |
@@ -174,6 +174,7 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0162 | Festlegungen zitat-vergleich/Teil-Range (Herkunft 0158–0161); MR-Umzug | Accepted | 2026-10-07 | [0162-schaerft-spec-038-039-und-umzug-aufgeloester-mr-eintraege.md](0162-schaerft-spec-038-039-und-umzug-aufgeloester-mr-eintraege.md) |
 | ADR-0163 | Festlegung docs-check; Provenance-Marker (Supers. 0094/0097 teilw.) | Accepted | 2026-10-10 | [0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md](0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md) |
 | ADR-0164 | Paket-Pin ohne Revision; Hebe-Anlass Server-Release (Supers. 0146 teilw.) | Accepted | 2026-12-24 | [0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md](0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md) |
+| ADR-0165 | Wanduhr-Verbot prüft a-check; `time` für Dauern (Supers. 0040/0041 teilw.) | Accepted | 2026-12-24 | [0165-wanduhr-verbot-maschinell-ueber-a-check.md](0165-wanduhr-verbot-maschinell-ueber-a-check.md) |
 
 ## Konventionen
 
