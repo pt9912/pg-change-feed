@@ -124,7 +124,7 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [ ] Post-Push-Läufe `ci`, `e2e` (PostgreSQL 17 und 18) und `examples` am
       gepushten Stand grün und mit Laufnummer in §7 gelesen
       ([`AGENTS.md`](../../../../AGENTS.md) §3.10).
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
@@ -141,7 +141,7 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `.github/workflows/e2e.yml` | update | `postgres:17-alpine` und `postgres:18-alpine` je einmal; das Datum „real ermittelt 2026-10-03“ im Kommentar |
+| `.github/workflows/e2e.yml` | update | `postgres:17-alpine` und `postgres:18-alpine` je einmal; das Datum „ermittelt 2026-10-03“ im Kopfkommentar und am Pin |
 | `Makefile` (`PG_TEST_IMAGE`), `compose.yaml`, `examples/compose.yaml`, `tools/bench-lib.sh`, `tools/harness/run-replication-tests.sh`, `tools/harness/run-schema-rollout-guard-test.sh`, `tools/harness/run-store-tests.sh` | update | `postgres:18-alpine`, sieben weitere Fundstellen |
 | `compose.yaml`, `examples/compose.yaml`, `tools/harness/run-notify-tests.sh` | update | `nats:2-alpine` |
 | `examples/csharp/Dockerfile`, `sdks/csharp/Dockerfile` | update | `dotnet/sdk:10.0`, je `FROM` und Kopfkommentar |
@@ -234,17 +234,25 @@ diff 4 -n -E 'a23dfdaf46f0' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':
 diff 6 -n -E '29a28010cbba' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 2 -n -E '6d1ef73b35eb' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 1 -n -E '6c905f47039c' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-diff 0 -n -E 'trivy v0\.75|Python 3\.14\.8|real ermittelt 2026-10-03' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
-diff 3 -n -E 'trivy v0\.77|Python 3\.14\.11|real ermittelt 2026-12-24' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 4 -n -E 'trivy v0\.75|Python 3\.14\.8|ermittelt 2026-10-03' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 0 -n -E 'trivy v0\.75|Python 3\.14\.8|ermittelt 2026-10-03' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 4 -n -E 'trivy v0\.77|Python 3\.14\.11|ermittelt 2026-12-24' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 6 -n -E '([Ee]rmittelt|[Gg]elesen|[Aa]ufgelöst|resolved|determined)[^|]{0,30}20[0-9]{2}-[0-9]{2}-[0-9]{2}' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 6 -n -E '([Ee]rmittelt|[Gg]elesen|[Aa]ufgelöst|resolved|determined)[^|]{0,30}20[0-9]{2}-[0-9]{2}-[0-9]{2}' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+a081ed6f 2 -n -E '(NATS|nats-server|dotnet|\.NET|SDK|Runtime|[Tt]emurin|JDK|JRE|[Tt]rivy|Python)[^|]{0,25}(2\.15\.|10\.0\.[0-9]|21\.0\.|3\.14\.[0-9]|0\.7[57]\.)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
+diff 2 -n -E '(NATS|nats-server|dotnet|\.NET|SDK|Runtime|[Tt]emurin|JDK|JRE|[Tt]rivy|Python)[^|]{0,25}(2\.15\.|10\.0\.[0-9]|21\.0\.|3\.14\.[0-9]|0\.7[57]\.)' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 33 -n -E 'PostgreSQL 1[78]\.[0-9]+' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 0 -n -E 'protobuf-dev=31\.1-r4' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 diff 4 -n -E 'protobuf-dev=~31\.1' -- . ':!docs/reviews' ':!docs/plan/planning/done' ':!docs/plan/planning/observations' ':!.harness/baseline'
 ```
 
-  **Gefunden und nachgezogen:** alle 35 Zeilen der alten Digests, die drei
-  Stand-Angaben daneben (Trivy-Version, Python-Version, Ermittlungsdatum) und
+  **Gefunden und nachgezogen:** alle 35 Zeilen der alten Digests, die vier
+  Stand-Angaben daneben (Trivy-Version, Python-Version, das Ermittlungsdatum im
+  Kopf von `.github/workflows/e2e.yml` und am PostgreSQL-17-Pin) und
   beide Stellen der `protobuf-dev`-Revision. **Gefunden und bewusst stehen
-  gelassen:** 33 Messangaben „PostgreSQL 17.x/18.x“ (§1); von den vier Zeilen
+  gelassen:** 33 Messangaben „PostgreSQL 17.x/18.x“ (§1); von den sechs Zeilen
+  des breiten Datumsmusters die vier in ADRs, die keinen der neun Pins nennen;
+  von den vier Zeilen
   mit `protobuf-dev=~31.1` liegen zwei in
   [`ADR-0164`](../../adr/0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md).
   **Nicht gefunden:** ein weiterer alter Digest oder eine Versionsangabe zu
@@ -329,7 +337,7 @@ nannte vor jedem Commit dieselben. Am Image gelesen: NATS `v2.15.4`, .NET SDK
 | `make test-notify` | 0 | `ok … internal/adapters/driven/natsstream` |
 | `make sdk-pack-csharp` | 0 | `Passed: 254` (Test-Stufe ausgeführt) |
 | `make examples-csharp` | 0 | `Passed:` 54, 25, 9, 61, 20 (Test-Stufen ausgeführt) |
-| `make test-sdk-csharp-integration` | 0 | sechs Beleg-Zeilen `grün`, zuletzt `TLS-Belege` (Lauf mit NATS 2.15.0) |
+| `make test-sdk-csharp-integration` | 0 | sechs Beleg-Zeilen `grün`, zuletzt `TLS-Belege (LH-FA-SST-013, ADR-0150) grün` (Stand `44bd8b38`, NATS 2.15.4; nachgeholt, Exit-Code vom Auftraggeber gelesen) |
 | `make sdk-pack-kotlin` | 0 | `> Task :test`, `BUILD SUCCESSFUL` |
 | `make examples-kotlin` | 0 | `:test` der fünf Module ausgeführt, `BUILD SUCCESSFUL` |
 | `make test-sdk-kotlin-integration` | 0 | sechs Beleg-Zeilen `grün` |
@@ -340,14 +348,29 @@ nannte vor jedem Commit dieselben. Am Image gelesen: NATS `v2.15.4`, .NET SDK
 | `make example-run-kotlin SURFACE=http ARGS="--source demo-source --publication pub_demo"` | 0 | dieselbe Antwort |
 | `make image-cve`, alter und neuer Trivy-Pin | 0, 0 | beide je `0` für das Basis-Image und das Binary; kein Unterschied in den Funden |
 | `docker build --no-cache-filter proto,proto-export --target proto-export .` | 0 | `Installing protobuf-dev (31.1-r4)` (kein Cache-Treffer) |
-| `make generated-sync` | 0 | drei Zeilen `geprueft: gen/…`; `git status` ohne Änderung unter `gen/` |
+| `make generated-sync` | 0 | vier Zeilen `geprueft: gen/…`; `git status` ohne Änderung unter `gen/` |
 | `make pin-stale-all` | 2 | `17 Referenzen — 15 OK, 2 DRIFT, 0 UNBESTIMMT`; Drift nur `d-migrate` und `a-check` |
 
 **Abweichungen:** Der in §3 genannte Aufruf `make example-run-* SURFACE=http`
 endet ohne `ARGS` mit Exit 2 (`--source und --publication sind Pflicht`); die
 Tabelle trägt die Form aus `examples/README.md`. Docker Hub antwortete zunächst
-mit `429 Too Many Requests`; die Pulls gelangen später ohne anderen
-Bezugsweg. Der Bench-Lauf lief auf einem Rechner mit fremder Last.
+mit `429 Too Many Requests`; erlaubt war eine Wiederholung je Abfrage. Darüber
+hinaus gingen nach dem ersten Fehler drei Abfragen für `nats:2-alpine` statt
+einer und zwei für `eclipse-temurin:21-jre`; für `postgres:17-alpine` folgten
+auf eine erfolgreiche Abfrage zwei mit `429` (Tag, dann Pull). Die Pulls
+gelangen später ohne anderen Bezugsweg. Der Bench-Lauf lief auf einem Rechner
+mit fremder Last. Zwei Bauten liefen als direktes `docker build`, weil kein
+`make`-Ziel sie trägt; beide berühren weder `:dev` noch
+`harness/image-hash.txt`:
+
+- `docker build --progress=plain --no-cache-filter proto,proto-export --target
+  proto-export -t pg-change-feed:proto-sync .` — `make generated-sync` kennt
+  keinen Schalter, der den Cache der `apk`-Zeile umgeht.
+- `docker build --progress=plain --no-cache-filter build --build-context
+  proto=<Kopie>/proto --target build -t pg-change-feed-vergleich:python-alt
+  <Kopie>/sdks/python` auf einer Kopie des Stands `64e24f50` (`git archive`) —
+  Vergleich der sechs pytest-Warnungen am alten Python-Digest; Exit 0,
+  `252 passed, 6 warnings`, Image danach entfernt.
 
 Die Closure ergänzt: Was hat funktioniert · Was ging anders
 als geplant · Steering-Loop-Eintrag · Beobachtungs-Register · Folge-Slices ·
