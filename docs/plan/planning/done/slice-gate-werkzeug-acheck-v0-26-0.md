@@ -90,7 +90,7 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — von der Slice-Closure selbst, nach dem `git mv`: die Roadmap führt unter *Offene Wellen* keine Welle.
 
 ## 3. Plan (vor Code)
 
@@ -338,6 +338,11 @@ freigegeben (übernommen vom Auftraggeber).
     `BEO-PGC/dod-begruendung-unzutreffende-tatsachenbehauptung` (13×).
 - **Folge-Slices:** `slice-acheck-wanduhr-verbot`.
 - **Risiken aus §6:** ein Risiko, *entfallen*; Beleg in §6.
+- **Drei Paarungen** (nach dem `git mv` `f02e5083` gemessen): Anker — kein
+  Eintrag trägt das Feld. Folge-Slice — `slice-acheck-wanduhr-verbot` liegt in
+  `open/` und führt F-2, F-3 und V-1 in §3. Register — die drei genannten
+  Verzeichnisse existieren mit 3, 2 und 13 Dateien unter `evidence/`. Kein
+  Verweis auf den alten Pfad außerhalb von `docs/reviews/`. Ergebnis: getragen.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
