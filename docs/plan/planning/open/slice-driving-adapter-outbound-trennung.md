@@ -25,7 +25,7 @@ ist berührt.
 [`architecture.md §2`](../../../../spec/architecture.md) — nur gehalten, der Text
 ist mit der ADR nachgezogen.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Implementer-Agent im Auftrag).
 
 **Autor:** Planner-Agent, direkt beauftragt. **Datum:** 2026-12-24.
 
@@ -83,6 +83,10 @@ Gate- und Closure-Pflichten (zählen nicht zu den Liefer-Punkten):
 - [ ] `make gates` Exit 0 (Exit-Code direkt ausgewertet,
       [`AGENTS.md`](../../../../AGENTS.md) §3.9). Der Suchlauf nach den bewegten
       Eigenschaften steht in §3.
+- [ ] **Bedingung vor der Closure — Ausgang für**
+      `BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot` (3×): Die Entscheidung liegt
+      beim Nutzer, der Planner trägt sie ein; die Vorlage steht in der `state.md`
+      des Eintrags. Kein Liefer-Punkt und keine Bedingung für den Start.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
@@ -416,12 +420,12 @@ Default-Sub-Area `*` (`PGC`), die einzige, die
 [`harness/conventions.md`](../../../../harness/conventions.md) §Modus-Deklaration
 führt; eine feinere Teilung braucht der Slice nicht.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register am Stand `fdd4266c`
+**Vorgelagert — offene Beobachtungen sichten:** Register am Stand `3af89d3b`
 nach a-check, Port, Adapter und Vertrag durchgesehen; Zähler ist die Zahl der
 Dateien unter `evidence/`:
 
 - [`BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open`](../observations/BEO-PGC/messwerkzeug-grenze-unbenannt-fail-open/observation.md)
-  — 3×, verkörpert in [`AGENTS.md`](../../../../AGENTS.md) §4: Jede geänderte
+  — 4×, verkörpert in [`AGENTS.md`](../../../../AGENTS.md) §4: Jede geänderte
   Zusage oder Grenze des Vertrags ist an einem Fall gefahren; die Fälle nennt das
   Verdikt §5.
 - [`BEO-PGC/gate-scope-erweiterung-ohne-adr-traeger`](../observations/BEO-PGC/gate-scope-erweiterung-ohne-adr-traeger/observation.md)
@@ -430,5 +434,8 @@ Dateien unter `evidence/`:
 - [`BEO-PGC/regel-weiter-als-ihr-sensor`](../observations/BEO-PGC/regel-weiter-als-ihr-sensor/observation.md)
   — 4×, teilweise verkörpert; die Kante des Streams gilt für ganz `port/outbound`,
   der Vertrag nennt das als Grenze.
+- [`BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot`](../observations/BEO-PGC/paketquelle-429-faerbt-ci-lauf-rot/observation.md)
+  — 3×, Schwelle erreicht, offen; berührt den Gegenstand nicht, den Ausgang trägt
+  die Bedingung in §2.
 
 **Modus-Begründungsblock:** entfällt — alle berührten Sub-Areas GF.
