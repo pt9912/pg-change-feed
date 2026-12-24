@@ -175,7 +175,8 @@ Entwurf, 2026-09-09 in Einzel-ADRs überführt).
 | ADR-0163 | Festlegung docs-check; Provenance-Marker (Supers. 0094/0097 teilw.) | Accepted | 2026-10-10 | [0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md](0163-schaerft-spec-040-provenance-marker-und-exempt-paths.md) |
 | ADR-0164 | Paket-Pin ohne Revision; Hebe-Anlass Server-Release (Supers. 0146 teilw.) | Accepted | 2026-12-24 | [0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md](0164-paket-pin-ohne-revision-und-hebe-anlass-server-release.md) |
 | ADR-0165 | Wanduhr-Verbot prüft a-check; `time` für Dauern (Supers. 0040/0041 teilw.) | Accepted | 2026-12-24 | [0165-wanduhr-verbot-maschinell-ueber-a-check.md](0165-wanduhr-verbot-maschinell-ueber-a-check.md) |
-| ADR-0166 | Driving Adapter ohne Outbound Ports außer Stream (Supers. 0041/0042 teilw.) | Accepted | 2026-12-24 | [0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md](0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md) |
+| ADR-0166 | Driving Adapter ohne Outbound Ports außer Stream (Sup. 0041/0042, → 0167) | Accepted | 2026-12-24 | [0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md](0166-driving-adapter-ohne-outbound-ports-ausser-replication-stream.md) |
+| ADR-0167 | a-check-Schichten ohne Lücke unter `internal/` (Supersedes 0166 teilw.) | Accepted | 2026-12-24 | [0167-a-check-schichten-ohne-luecke-unter-internal.md](0167-a-check-schichten-ohne-luecke-unter-internal.md) |
 
 ## Konventionen
 

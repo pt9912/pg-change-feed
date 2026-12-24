@@ -74,14 +74,17 @@ umfasst sie mehrere, bleibt die Spalte leer und die Constraint gilt für alle.
 | `ARC-001` | Domain | Domänenmodell, Invarianten, Retention-Policy | — | alles andere: Treiber, Frameworks, PostgreSQL, Dateisystem, Telemetrie |
 | `ARC-003` / `ARC-004` | Ports | Schnittstellen der Use Cases und Fähigkeiten | Domain-Typen (`ARC-001`) | konkrete Adapter und Technologien |
 | `ARC-002` | Application | Use Cases, Orchestrierung | Domain (`ARC-001`), Ports (`ARC-003`, `ARC-004`) | konkrete Adapter, Treiber-Frameworks |
-| `ARC-005` | Driving | technische Ereignisse/Aufrufe → Use Cases | Inbound Ports (`ARC-003`), Domain-Typen (`ARC-001`), aus der Schicht Ports das Logging und die Klassifikation von Fehlern und API-Token; allein der Replication Stream auch die Schema-Persistenz (`ARC-004`) | Domain-Interna, Driven Adapters, Application-Interna, alle übrigen Outbound Ports (`ARC-004`) |
-| `ARC-006` | Driven | Fähigkeiten → technische Wirkungen | Outbound Ports (`ARC-004`) | Driving Adapters, Inbound Ports |
+| `ARC-005` | Driving | technische Ereignisse/Aufrufe → Use Cases | Inbound Ports (`ARC-003`), Domain-Typen (`ARC-001`), die erzeugte Vertragsfläche (`gen/`), aus der Schicht Ports das Logging und die Klassifikation von Fehlern und API-Token; allein der Replication Stream auch die Schema-Persistenz (`ARC-004`) | Domain-Interna, Driven Adapters, Application-Interna, alle übrigen Outbound Ports (`ARC-004`) |
+| `ARC-006` | Driven | Fähigkeiten → technische Wirkungen | Outbound Ports (`ARC-004`), Domain-Typen (`ARC-001`), die erzeugte Vertragsfläche (`gen/`) | Driving Adapters, Inbound Ports |
 | `ARC-007` | Bootstrap | Verdrahtung (Composition Root) | alles oben | — |
 
-**Schema-Persistenz im Replication Stream.** Erhält der Stream eine geänderte
-Tabellenform, liest und registriert er die Schema-Version selbst, ohne Use Case.
-Das ist die einzige Stelle, an der ein Driving Adapter einen Outbound Port
-benutzt; Changes und Quell-Bestätigung laufen über Inbound Ports.
+**Schema-Persistenz im Replication Stream.** Meldet die Quelle die Spaltenform
+einer aktivierten Tabelle, liest der Stream deren aktuelle Schema-Version selbst,
+ohne Use Case. Fehlt der Version die Spaltenform, trägt er sie nach; bei einer
+kompatiblen Erweiterung registriert er eine neue Version. Bei jeder anderen
+Änderung registriert er nichts, und die Erfassung endet mit einem Fehler. Das ist
+die einzige Stelle, an der ein Driving Adapter einen Outbound Port benutzt;
+Changes und Quell-Bestätigung laufen über Inbound Ports.
 
 Abhängigkeiten zeigen nach innen: Adapters → Application → Domain. Die
 Domain kennt keine PostgreSQL-, HTTP-, CLI-, Metrics- oder
